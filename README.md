@@ -1,9 +1,9 @@
 # برج ایجنت‌ها · Agent Tower
 
-| آموزش | فارسی | English |
+| آموزش با نریشن | فارسی | English |
 | --- | --- | --- |
-| کار با برج و حساب شخصی | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-fa.mp4) | [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-en.mp4) |
-| سهمیه، اعتبار و صورتحساب | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-fa.mp4) | [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-en.mp4) |
+| کار با برج و حساب شخصی | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-fa.mp4) | [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-en.mp4) |
+| سهمیه، اعتبار و صورتحساب | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-fa.mp4) | [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-en.mp4) |
 
 برج ایجنت‌ها یک فضای خصوصی برای پیش‌بردن پرونده‌های مشتری و تولید محتواست. می‌توانی کار را به نقش‌های تحقیق، نویسندگی، طراحی یا بازبینی بسپاری، راهنمای برند را به دستور هر نقش اضافه کنی و پس از تأیید، بستهٔ تولید بگیری. رابط فارسی و انگلیسی، تم روشن و تیره و پنل مالک با رمز عددی دارد.
 
@@ -51,6 +51,44 @@ npm start
 بعد از اجرا، [برج](http://127.0.0.1:4173/) یا [پنل مالک](http://127.0.0.1:4173/#admin) را روی همان لپ‌تاپ باز کن. اولین بار یک رمز شخصی ۸ تا ۱۶ رقمی بساز. اجراهای بعدی از داخل همان پوشه فقط به `npm.cmd start` در ویندوز یا `npm start` در مک نیاز دارند. باز نگه‌داشتن ترمینال، سرور محلی را فعال نگه می‌دارد. برای داشتن پنجرهٔ مستقل، در مرورگرهای سازگار Edge یا Chrome گزینهٔ نصب برنامه را انتخاب کن. اگر ابزار برش ویدیو می‌خواهی، [FFmpeg](https://ffmpeg.org/download.html) را نصب کن و روی PATH قرار بده. `TOWER_FFMPEG` هم می‌تواند مسیر فایل اجرایی را مشخص کند.
 
 داده‌ها در `data/` همان نصب ذخیره می‌شوند. نصب روی لپ‌تاپ دیگر، فضای جداگانه‌ای می‌سازد. برای مهاجرت خصوصی، هر دو سرور را متوقف کن و کل پوشهٔ داده، شامل SQLite، کلید محلی و رسانه‌ها را از راهی امن منتقل کن. مخزن عمومی فقط کد، مستندات و تصاویر رابط را دارد.
+
+## به‌روزرسانی برج
+
+برج هنگام بازشدن، آخرین انتشار عمومی گیت‌هاب را بررسی می‌کند. اگر نسخهٔ جدیدتری منتشر شده باشد، نشان **به‌روزرسانی موجود است** در نوار بالا ظاهر می‌شود. نشان را باز کن تا توضیح نسخه را در گیت‌هاب ببینی یا دستور به‌روزرسانی را کپی کنی. در دموی عمومی، گزینهٔ **تازه‌کردن پیش‌نمایش** نسخهٔ مستقرشده را دوباره بار می‌کند.
+
+برای نصب محلی، اول در ترمینالِ سرور **Ctrl+C** بزن. در همان پوشه‌ای که با Git نصب کردی، یکی از بلوک‌های زیر را کامل اجرا کن. دستورها شاخهٔ `main` را به‌روز می‌کنند، برج را می‌سازند و دوباره اجرا می‌کنند. پوشهٔ `data/` و فایل `.env` در نصب فعلی باقی می‌مانند. اگر کد را ویرایش کرده‌ای، ابتدا تغییرها را در شاخه‌ای جدا ذخیره کن. [آخرین انتشار گیت‌هاب](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
+
+### Windows / macOS · PowerShell
+
+```powershell
+& {
+  if ((git branch --show-current) -ne 'main' -or (git status --porcelain --untracked-files=no)) { throw 'Open a clean Agent Tower main branch first.' }
+  git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
+  if ($LASTEXITCODE -ne 0) { throw 'Git update failed.' }
+  $towerNpm = if ($env:OS -eq 'Windows_NT') { 'npm.cmd' } else { 'npm' }
+  & $towerNpm ci
+  if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+  & $towerNpm run build
+  if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+  & $towerNpm start
+}
+```
+
+### macOS · Terminal
+
+```bash
+(
+  set -e
+  if [ "$(git branch --show-current)" != main ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo 'Open a clean Agent Tower main branch first.' >&2
+    exit 1
+  fi
+  git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
+  npm ci
+  npm run build
+  npm start
+)
+```
 
 ## راهنمای پایگاه دانش
 
@@ -139,7 +177,7 @@ Estedad تحت SIL Open Font License عرضه می‌شود. متن مجوز د�
 
 **Agent Tower** is a private workspace for client projects and content production. Assign work to research, writing, design, editing, or review roles. Add approved brand sources to role prompts, then export a production package after the owner signs off. The interface supports Persian and English, light and dark themes, and an owner panel protected by a PIN.
 
-[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-en.mp4) · [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-en.mp4) · [User guide](USER-GUIDE.fa.md#english)
+[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-en.mp4) · [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-en.mp4) · [User guide](USER-GUIDE.fa.md#english)
 
 | Area | What you can do |
 | --- | --- |
@@ -177,6 +215,44 @@ npm start
 Open the [local app](http://127.0.0.1:4173/) or the [owner panel](http://127.0.0.1:4173/#admin) and create an 8–16 digit PIN. On later launches, run only the start command from the project folder. Keep the terminal open while using the app. Supported versions of Chrome and Edge can install it as a standalone window. Video trimming requires [FFmpeg](https://ffmpeg.org/download.html) on PATH or a path set through `TOWER_FFMPEG`.
 
 Each installation keeps its private data in its own `data/` directory. For a private migration, stop both instances and transfer the entire directory securely, including SQLite, the local encryption key, and media.
+
+### Update Agent Tower
+
+Agent Tower checks the latest public GitHub release when it opens. If a newer version is available, the top bar displays an **Update available** badge. Open it for release notes and copyable commands. For the public demo, select **Reload preview** to load the deployed version.
+
+For a local installation, stop the running server with **Ctrl+C** and run one block below from the same Git installation folder. The commands update the `main` branch, rebuild the app, and start it again. Your `data/` folder and `.env` stay in place. Save tracked code changes on a separate branch before updating. [Latest GitHub release](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
+
+#### Windows / macOS · PowerShell
+
+```powershell
+& {
+  if ((git branch --show-current) -ne 'main' -or (git status --porcelain --untracked-files=no)) { throw 'Open a clean Agent Tower main branch first.' }
+  git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
+  if ($LASTEXITCODE -ne 0) { throw 'Git update failed.' }
+  $towerNpm = if ($env:OS -eq 'Windows_NT') { 'npm.cmd' } else { 'npm' }
+  & $towerNpm ci
+  if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+  & $towerNpm run build
+  if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+  & $towerNpm start
+}
+```
+
+#### macOS · Terminal
+
+```bash
+(
+  set -e
+  if [ "$(git branch --show-current)" != main ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo 'Open a clean Agent Tower main branch first.' >&2
+    exit 1
+  fi
+  git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
+  npm ci
+  npm run build
+  npm start
+)
+```
 
 ### Use the Knowledge Base
 

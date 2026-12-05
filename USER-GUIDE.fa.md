@@ -1,6 +1,6 @@
 # راهنمای کار با برج ایجنت‌ها
 
-[آموزش فارسی برج و حساب شخصی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-fa.mp4) · [آموزش فارسی مصرف اعتبار](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-fa.mp4) · [English guide](#english) · [راهنمای نصب](README.md#نصب-و-اجرا)
+[آموزش فارسی برج و حساب شخصی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-fa.mp4) · [آموزش فارسی مصرف اعتبار](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-fa.mp4) · [English guide](#english) · [راهنمای نصب](README.md#نصب-و-اجرا)
 
 ## شروع سریع
 
@@ -47,7 +47,7 @@
 
 ## English
 
-[English walkthrough and account setup](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-en.mp4) · [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-en.mp4) · [Public preview](https://taha-agent-tower-public.vercel.app/) · [Install Agent Tower](README.md#install-and-run)
+[English walkthrough and account setup](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-en.mp4) · [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-en.mp4) · [Public preview](https://taha-agent-tower-public.vercel.app/) · [Install Agent Tower](README.md#install-and-run)
 
 ### Quick start
 

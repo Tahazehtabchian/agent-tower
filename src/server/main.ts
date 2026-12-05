@@ -20,6 +20,7 @@ const stageNames = ['brief', 'script', 'edit', 'checklist', 'review', 'approval'
 const safeAsset = /^\/assets\/(?:estedad-(?:arabic|latin)\.woff2|(?:city|instagram|youtube|work)\.jpg|tower\.svg|tower-(?:192|512)\.png)$/;
 const programs = new Set(['/client/app.js', '/client/views.js', '/client/widgets.js', '/shared/catalog.js']);
 const publicFiles = new Set(['/', '/style.css', '/manifest.webmanifest']);
+const appVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version as string;
 
 function json(response: ServerResponse, data: unknown, status = 200) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -310,7 +311,7 @@ export function createTower(config = process.env) {
   }
   const server = createServer({ requestTimeout: 180_000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
@@ -324,7 +325,7 @@ export function createTower(config = process.env) {
       const target = join(isProgram ? 'dist' : 'public', path === '/' ? 'index.html' : path.slice(1));
       if (!existsSync(target)) throw new Problem(404, 'not_found');
       res.writeHead(200, { 'Content-Type': mime[extname(target)] || 'application/octet-stream' });
-      res.end(readFileSync(target));
+      res.end(path === '/' ? readFileSync(target, 'utf8').replace('<html ', '<html data-version="' + appVersion + '" ') : readFileSync(target));
     } catch (error) {
       if (res.headersSent || res.destroyed) return;
       json(res, { error: error instanceof Problem ? error.code : 'internal_error' }, error instanceof Problem ? error.status : 500);

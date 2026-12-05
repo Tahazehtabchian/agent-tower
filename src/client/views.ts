@@ -35,12 +35,12 @@ export function layout(route: string, content: string, preview = false) {
     '</div></aside><div class="workspace' + (route === 'instagram' ? ' map-workspace' : '') + '"><div class="topbar"><button type="button" class="nav-toggle" data-action="menu" aria-expanded="false">' +
     icon('queue') + t('منو','Menu') + '</button><span><i aria-hidden="true"></i>' +
     (preview ? t('پیش‌نمایش عمومی','Public preview') : t('فضای خصوصی','Private workspace')) +
-    '</span><div>' + tools() + '</div></div><main tabindex="-1" id="content">' +
+    '</span><a class="release-badge" href="#updates"></a><div>' + tools() + '</div></div><main tabindex="-1" id="content">' +
     (preview ? '<div class="preview-note">' + icon('lock') + '<span>' +
       t('پیش‌نمایش عمومی · داده‌ها نمونه‌اند. ثبت اطلاعات و اتصال حساب در نسخهٔ نصب‌شده انجام می‌شود.',
         'Public preview · Sample data. Saving and account connection are available in the installed app.') +
       '</span><div class="actions">' + link('admin', t('نمای پنل مالک','Owner panel preview')) +
-      external('https://github.com/Tahazehtabchian/taha-agent-tower-public', t('راهنمای نصب','Install guide')) +
+      external('https://github.com/Tahazehtabchian/agent-tower', t('راهنمای نصب','Install guide')) +
       '</div></div>' : '') + content + '</main></div></div>';
 }
 export function login(session: Session) {

@@ -6,6 +6,35 @@ import { applyPreferences, e, empty, external, lang, link, page, preference, t }
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const notice = document.querySelector<HTMLDivElement>('#notice')!;
 const preview = document.documentElement.dataset.preview === 'true';
+const appVersion = document.documentElement.dataset.version || '';
+const releasePage = 'https://github.com/Tahazehtabchian/agent-tower/releases/latest';
+const repositoryUrl = 'https://github.com/Tahazehtabchian/agent-tower.git';
+const updateCommands = {
+  powershell: `& {
+  if ((git branch --show-current) -ne 'main' -or (git status --porcelain --untracked-files=no)) { throw 'Open a clean Agent Tower main branch first.' }
+  git pull --ff-only ${repositoryUrl} main
+  if ($LASTEXITCODE -ne 0) { throw 'Git update failed.' }
+  $towerNpm = if ($env:OS -eq 'Windows_NT') { 'npm.cmd' } else { 'npm' }
+  & $towerNpm ci
+  if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+  & $towerNpm run build
+  if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+  & $towerNpm start
+}`,
+  terminal: `(
+  set -e
+  if [ "$(git branch --show-current)" != main ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo 'Open a clean Agent Tower main branch first.' >&2
+    exit 1
+  fi
+  git pull --ff-only ${repositoryUrl} main
+  npm ci
+  npm run build
+  npm start
+)`
+};
+let release = '';
+let checkedRelease = false;
 const previewState: State = {
   projects: [{
     id: 'demo-bookshop', title: 'کتاب‌فروشی نمونه · Demo bookshop', platform: 'instagram', format: 'reel', stage: 1,
@@ -82,9 +111,65 @@ async function load() {
 }
 const route = () => (location.hash.slice(1) || 'home').split('/');
 const platform = (value: string | undefined): Platform => Object.hasOwn(formats, value || '') ? value as Platform : 'instagram';
+function releaseParts(value: string) {
+  return /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(value) ? value.split('.').map(Number) : [];
+}
+function updateAvailable() {
+  const current = releaseParts(appVersion);
+  const latest = releaseParts(release);
+  const difference = latest.map((part, index) => part - current[index]).find(part => part !== 0);
+  return typeof difference === 'number' && difference > 0;
+}
+function renderReleaseStatus() {
+  const newer = updateAvailable();
+  const badge = app.querySelector<HTMLAnchorElement>('.release-badge');
+  if (badge) {
+    badge.textContent = newer ? t('به‌روزرسانی موجود است','Update available') : t('نسخهٔ ','Version ') + appVersion;
+    badge.classList.toggle('has-update', newer);
+    badge.setAttribute('aria-label', newer
+      ? t('نسخهٔ جدید برج آماده است، ','Agent Tower update available, ') + release
+      : t('راهنمای به‌روزرسانی، نسخهٔ ','Update guide, version ') + appVersion);
+  }
+  const status = app.querySelector('#update-status');
+  if (status) status.textContent = newer ? t('نسخهٔ جدید آماده است. ','A newer version is available. ') + release
+    : release ? t('این نسخه به‌روز است.','This version is up to date.')
+    : checkedRelease ? t('نسخهٔ جدید را در گیت‌هاب بررسی کنید.','Check GitHub for the latest release.')
+    : t('در حال بررسی نسخهٔ جدید…','Checking for a new release…');
+}
+async function checkRelease() {
+  try {
+    const response = await fetch('https://api.github.com/repos/Tahazehtabchian/agent-tower/releases/latest', {
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(4000)
+    });
+    if (response.ok) {
+      const { tag_name: tag } = await response.json() as { tag_name?: unknown };
+      if (typeof tag === 'string' && tag.startsWith('v') && releaseParts(tag.slice(1)).length) release = tag.slice(1);
+    }
+  } catch { /* The GitHub link and local commands also work when the release check fails. */ }
+  checkedRelease = true;
+  renderReleaseStatus();
+}
+function updates() {
+  const commands = ([
+    ['powershell', 'PowerShell · Windows / macOS'],
+    ['terminal', 'Terminal · macOS']
+  ] as const).map(([shell, title]) =>
+    '<section class="panel update-command"><h2 dir="ltr">' + title + '</h2><pre dir="ltr"><code>' +
+    e(updateCommands[shell]) + '</code></pre>' + '<button type="button" data-action="copy-update" data-value="' + shell + '">' +
+    t('کپی دستور','Copy command') + '</button></section>').join('');
+  return page(t('به‌روزرسانی برج','Update Agent Tower'), t('نسخهٔ فعلی ','Current version ') + appVersion,
+    external(releasePage, t('آخرین انتشار در گیت‌هاب','Latest release on GitHub'))) +
+    '<p class="update-status" id="update-status" role="status"></p>' +
+    (preview ? '<p>' + t('برای گرفتن نسخهٔ روی سایت، پیش‌نمایش را تازه کنید.','Reload to get the deployed preview.') +
+      ' <button type="button" data-action="reload-preview">' + t('تازه‌کردن پیش‌نمایش','Reload preview') + '</button></p>' : '') +
+    '<p>' + t('برای به‌روزرسانی نسخهٔ نصب‌شده، سرور برج را با Ctrl+C متوقف کنید. در ترمینال، داخل پوشهٔ نصب یکی از دستورهای زیر را اجرا کنید.',
+      'To update an installed copy, stop Agent Tower with Ctrl+C. In a terminal, open the installation folder and run the matching command.') +
+    '</p>' + commands;
+}
 function content(key: string, id: string, scope: string, selected: string) {
   const data = state!;
   if (key === 'home') return home(data);
+  if (key === 'updates') return updates();
   if (key === 'instagram' || key === 'youtube' || key === 'work' || key === 'agents') {
     const scope = key === 'agents' ? 'work' : key;
     if (id) {
@@ -133,6 +218,7 @@ function render(restoreFocus?: string) {
     const [key, id, scope, selected] = route();
     const section = key === 'role' ? scope : key === 'project' ? 'cases' : key === 'run' ? 'queue' : key;
     app.innerHTML = layout(section, content(key, id, scope, selected), preview);
+    renderReleaseStatus();
     if (preview) {
       for (const control of app.querySelectorAll<HTMLInputElement | HTMLButtonElement>('form input, form textarea, form select, form button, [data-action="logout"]'))
         control.disabled = true;
@@ -277,6 +363,15 @@ async function handle(name: string, value: string, target: HTMLButtonElement) {
     target.setAttribute('aria-expanded', String(open));
     return;
   }
+  if (name === 'copy-update' && Object.hasOwn(updateCommands, value)) {
+    await navigator.clipboard.writeText(updateCommands[value as keyof typeof updateCommands]);
+    notify(t('دستور به‌روزرسانی کپی شد.','Update command copied.'));
+    return;
+  }
+  if (name === 'reload-preview' && preview) {
+    location.reload();
+    return;
+  }
   if (preview || !state) return;
   if (name === 'logout') {
     await request('/api/logout', {});
@@ -349,9 +444,11 @@ void (async () => {
     session.allowed = true;
     state = previewState;
     render();
+    void checkRelease();
     return;
   }
   session = await request('/api/session');
   if (session.allowed) await load();
   render();
+  void checkRelease();
 })().catch(error => { render(); fail(error); });

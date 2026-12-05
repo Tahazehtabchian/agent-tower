@@ -32,7 +32,11 @@ try {
   installContext = undefined;
   browser = await chromium.launch(launch);
   const demoPin = '26031857';
-  const desktop = await browser.newContext({ viewport: { width: 1440, height: 940 }, acceptDownloads: true });
+  const desktop = await browser.newContext({
+    viewport: { width: 1440, height: 940 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write']
+  });
+  await desktop.route('https://api.github.com/repos/Tahazehtabchian/agent-tower/releases/latest', route =>
+    route.fulfill({ json: { tag_name: 'v1.0.10' }, headers: { 'Access-Control-Allow-Origin': '*' } }));
   const page = await desktop.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -41,6 +45,15 @@ try {
   await page.locator('form[data-form="login"] button.primary').click();
   await page.locator('.building').first().waitFor();
   assert.equal(await page.locator('.building').count(), 3);
+  await page.locator('.release-badge.has-update').click();
+  assert.match(await page.locator('#update-status').textContent(), /1\.0\.10/);
+  await page.locator('[data-action="copy-update"][data-value="powershell"]').click();
+  await page.locator('#notice:not([hidden])').waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /git pull --ff-only/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 1440, height: 940 });
   await page.goto(origin + '/#new/instagram');
   await page.locator('[name="title"]').fill('Synthetic Bookshop');
   await page.locator('[name="brief"]').fill('A short introduction to a fictional bookshop');

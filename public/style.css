@@ -60,6 +60,11 @@ button.primary:hover,.button.primary:hover{filter:brightness(1.12)}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-height:3.55rem;padding:.55rem clamp(.9rem,2.8vw,2.5rem);border-block-end:1px solid var(--outer-line);font-size:.76rem}
 .topbar>span{display:flex;gap:.5rem;align-items:center;color:var(--sidebar-muted)}
 .topbar i{height:.48rem;width:.48rem;background:var(--gold);border-radius:50%;display:inline-block}
+.release-badge{display:inline-flex;align-items:center;margin-inline-start:auto;padding:.23rem .55rem;border:1px solid var(--outer-line);border-radius:.45rem;color:var(--sidebar-muted);text-align:center}
+.release-badge.has-update{color:var(--gold);border-color:var(--gold);font-weight:700}
+.update-command{margin-block:.85rem;min-width:0}
+.update-command pre{max-width:100%;overflow:auto;text-align:left;padding:.8rem;background:var(--cream);border-radius:.45rem}
+.update-status{font-weight:700}
 .nav-toggle{display:none}
 main{padding:clamp(.9rem,2.8vw,2.5rem);max-width:1420px;margin:.65rem .5rem 0;outline:none;background:var(--canvas);border-radius:.85rem .85rem 0 0;min-height:calc(100dvh - 4.2rem)}
 .hero{
