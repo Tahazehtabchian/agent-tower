@@ -56,12 +56,14 @@ npm start
 
 ## استفاده از حساب ChatGPT Business
 
+**هر نصب برای حساب‌های خود نصب‌کننده است.** بخش «اتصال حساب‌های خودتان» مسیر ChatGPT و مجوزهای Google را نشان می‌دهد. فایل نمونهٔ پیکربندی بدون کلید است و فایل `.env` و پوشهٔ `data/` محلی‌اند. پیش‌نویس محلی به سرویس مدل درخواست نمی‌فرستد و در اجرای دستی، مصرف تابع حسابی است که کاربر در ChatGPT واردش می‌شود. برای Gmail، تقویم و YouTube هم کاربر از پروژهٔ OAuth و حساب Google خودش استفاده می‌کند. استودیوها محتوای اینستاگرام و یوتیوب را برای بازبینی و انتشار دستی آماده می‌کنند.
+
 1. در ChatGPT وارد فضای کاری Business شو و پیوند رسمی ایجنت خصوصی خودت را بردار.
 2. در **پنل مالک ← پیوند ایجنت خصوصی در ChatGPT** آن را ذخیره کن. این تنظیم برای مستقیم بازکردن ایجنت است.
 3. در یک پرونده، نقش و ورودی‌ها را انتخاب کن و از مسیر **پیش‌نویس محلی و دستور ChatGPT** استفاده کن.
 4. روی **کپی دستور** و **بازکردن ChatGPT** بزن. دستور را در گفت‌وگوی Business اجرا کن و پاسخ را به بخش خروجی همان درخواست برگردان.
 
-این مسیر برای استفاده از حساب خودت کلید API نمی‌خواهد. اجرای مدل در خود ChatGPT انجام می‌شود و مصرف تابع تنظیمات همان فضای کاری است. درخواست مصرف مستقیم پلن در رابط برج ثبت شده و در انتظار تأیید است. این اتصال به مجوز برنامه، اجازهٔ مدیر Business و رضایت کاربر نیاز دارد. [راهنمای رسمی استفاده از پلن Business در برنامه‌های دیگر](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+این مسیر کلید API نمی‌خواهد. مصرف مستقیم پلن در رابط برج در نسخهٔ عمومی در دسترس نیست. این اتصال به مجوز برنامه، اجازهٔ مدیر Business و رضایت کاربر نیاز دارد. [راهنمای رسمی استفاده از پلن Business در برنامه‌های دیگر](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
 
 ## پیش‌نمایش روی Vercel
 
@@ -178,12 +180,14 @@ Each installation keeps its private data in its own `data/` directory. For a pri
 
 ### Work with ChatGPT Business
 
+**Each installation is for the installer's own accounts.** Open **Connect your own accounts** to find the ChatGPT workflow and Google permissions. The public repository ships a blank environment template. Local drafts make no model request. Manual runs follow the account the installer signs into in ChatGPT. Gmail, Calendar, and YouTube use the installer's own Google Cloud OAuth project and account. Both publishing studios prepare content for owner review and manual publication.
+
 1. Sign in to your Business workspace in ChatGPT and copy the link to your private agent.
 2. Save the link under **Owner panel → Private ChatGPT agent link**.
 3. Open a case, select a role, and prepare a local draft with its ChatGPT prompt.
 4. Copy the prompt, run it in the private agent inside ChatGPT, and paste the result back into the case.
 
-All three buildings can use that single private agent link. This workflow uses your ChatGPT session in ChatGPT and requires no Platform API key. The request for direct Business plan use inside Agent Tower has been submitted and awaits approval. App eligibility, workspace administrator permission, and user consent apply to that connection. [OpenAI's guide to using your plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+All three buildings can use that single private agent link. This workflow uses your ChatGPT session in ChatGPT and requires no Platform API key. Direct Business plan usage inside Agent Tower is unavailable in the public version. App eligibility, workspace administrator permission, and user consent apply to that connection. [OpenAI's guide to using your plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
 
 ### Produce and review
 

@@ -261,10 +261,13 @@ const oauthButton = (scope: string, title: string, ready: boolean, setup: boolea
   (setup && !ready ? action('google', t('اتصال فقط‌خواندنی','Authorize read-only access'), scope) : '') + '</div>';
 export function connections(state: State, googleError = false) {
   const c = state.connections;
-  return page(t('اتصال‌ها','Connections')) + (googleError ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
-    '<div class="knowledge-grid">' + panel('ChatGPT Business', '<p>' +
-    t('دستور نقش را آماده کنید و با حساب خودتان در فضای کاری Business اجرا کنید. نتیجه را از گفت‌وگو به همان پرونده برگردانید.',
-      'Prepare the role prompt, run it in your Business workspace with your own account, then bring the result back to its case.') +
+  return page(t('اتصال حساب‌های خودتان','Connect your own accounts'),
+    t('مجوزها و کلیدهای اختیاری را خودتان برای نصب خودتان تنظیم می‌کنید. پیش‌نویس محلی با سهمیهٔ آنلاین اجرا نمی‌شود.',
+      'Set up permissions and optional keys for your own installation. Local drafts do not use an online quota.')) +
+    (googleError ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
+    '<div class="knowledge-grid">' + panel(t('حساب ChatGPT خودتان','Your ChatGPT account'), '<p>' +
+    t('دستور نقش را کپی کنید، در ChatGPT با حساب خودتان وارد شوید و نتیجه را به پرونده برگردانید. مصرف این مسیر به همان حساب مربوط است.',
+      'Copy the role prompt, sign in to ChatGPT with your own account, then paste the reply into the case. Usage follows that account.') +
     '</p><div class="actions">' + external(c.agentUrl, t('بازکردن ChatGPT','Open ChatGPT')) +
     link('admin', t('ثبت پیوند ایجنت خصوصی','Set private agent link')) + '</div>') +
     panel(t('استفادهٔ مستقیم از پلن ChatGPT','Direct ChatGPT plan usage'), '<p>' +
@@ -281,10 +284,14 @@ export function connections(state: State, googleError = false) {
     panel('OpenAI Platform API', '<p>' + (c.platformRuns ? t('ارسال با کلید Platform و تأیید مالک فعال است.', 'Platform key dispatch is available with owner confirmation.') :
       t('در حالت غیرفعال. مدیریت کلید و مدل در پنل مالک است.', 'Disabled. Manage the key and model in the owner panel.')) + '</p>' +
       link('admin', t('مدیریت اتصال','Manage connection'))) : '') +
-    panel(t('گوگل · دات و یوتیوب','Google · Dot and YouTube'), oauthButton('calendar', 'Google Calendar / Meet', c.calendar, c.googleSetup) +
+    panel(t('حساب Google خودتان · دات و یوتیوب','Your Google account · Dot and YouTube'),
+      '<p>' + t('مجوز حساب موردنظرتان را در صفحهٔ رسمی Google تأیید کنید.',
+        'Approve access for the account you choose on Google’s official consent screen.') + '</p>' +
+      oauthButton('calendar', 'Google Calendar / Meet', c.calendar, c.googleSetup) +
       oauthButton('gmail', 'Gmail', c.gmail, c.googleSetup) + oauthButton('youtube', 'YouTube', c.youtube, c.googleSetup) +
       (c.youtube ? action('google-read', t('نمایش کانال‌های من','Load my channels'), 'youtube') + '<div id="google-youtube"></div>' : '') +
-      (c.googleSetup ? '' : '<p>' + t('به شناسهٔ OAuth محیط سرور نیاز است.', 'Server OAuth credentials are required.') + '</p>') +
+      (c.googleSetup ? '' : '<p>' + t('برای فعال‌کردن اتصال، OAuth را در پروژهٔ Google Cloud خودتان تنظیم کنید.',
+        'Set up OAuth in your own Google Cloud project to enable these connections.') + '</p>') +
       ((c.calendar || c.gmail || c.youtube) ? '<div class="actions">' + action('google-disconnect', t('لغو مجوز گوگل','Revoke Google access')) +
       link('dot', t('بازکردن دات','Open Dot')) + '</div>' : '')) + '</div>';
 }

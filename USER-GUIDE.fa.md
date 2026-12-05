@@ -35,7 +35,7 @@
 | رمز مالک | از «پنل مالک ← تغییر رمز عددی» استفاده کنید. تغییر رمز نشست‌های قبلی را باطل می‌کند. |
 | زبان و تم | دکمه‌های بالا را برای فارسی یا انگلیسی و روشن یا تیره استفاده کنید. |
 | حساب ChatGPT Business | در پنل مالک پیوند ایجنت خصوصی را ذخیره کنید. دستور نقش را کپی و در فضای کاری Business اجرا کنید. سپس نتیجه را به همان پرونده برگردانید. |
-| مصرف مستقیم پلن Business | درخواست یک مجوز مشترک برای هر سه ساختمان ثبت شده و در انتظار تأیید است. مجوز برنامه و اجازهٔ مدیر Workspace لازم است. [راهنمای OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) |
+| مصرف مستقیم پلن Business | در نسخهٔ عمومی در دسترس نیست. مجوز برنامه و اجازهٔ مدیر Workspace لازم است. [راهنمای OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) |
 | یوتیوب | در پروژهٔ Google Cloud خود YouTube Data API v3 را فعال کنید. برای اتصال گوگل، شناسه و راز OAuth را در فایل خصوصی `.env` تنظیم کنید و آدرس دقیق `http://127.0.0.1:4173/api/google/callback` را ثبت کنید. پس از راه‌اندازی دوباره، «اتصال‌ها ← یوتیوب ← اتصال فقط‌خواندنی» را بزنید و مجوز گوگل را تأیید کنید. «نمایش کانال‌های من» نام و پیوند کانال حساب تأییدشده را نشان می‌دهد. |
 | Gmail و Calendar/Meet | API مربوط را در Google Cloud فعال و از اتصال‌ها مجوز جداگانه بدهید. دات جلسه‌ها، پیوندهای Meet و سربرگ ایمیل را می‌خواند. دعوت یا پیام در برج به شکل پیش‌نویس است. |
 | لغو دسترسی گوگل | دکمهٔ «لغو مجوز گوگل» دسترسی گوگل ثبت‌شده در برج را برمی‌دارد. |
@@ -77,7 +77,7 @@ The [role catalog](src/shared/catalog.ts) and each role form list required input
 | Owner PIN | Open **Owner panel → Change PIN**. Changing it invalidates previous sessions. |
 | Language and theme | Use the top controls to switch between Persian and English or light and dark themes. |
 | ChatGPT Business account | Save your private agent link in the owner panel. Copy any role prompt, run it in your Business workspace, then paste the result into its case. |
-| Direct Business plan use | An app-level request for one connection across all three buildings has been submitted and awaits approval. App eligibility and workspace administrator permission apply. [OpenAI's plan-use guide](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) |
+| Direct Business plan use | Unavailable in the public version. App eligibility and workspace administrator permission apply. [OpenAI's plan-use guide](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) |
 | YouTube | Enable YouTube Data API v3 in Google Cloud. Set the OAuth client ID and secret in the installation's private `.env` file and register `http://127.0.0.1:4173/api/google/callback` as the exact redirect URI for the default local installation. Restart, then choose **Connections → YouTube → Connect read-only** and authorize access on Google. **Show my channels** displays the authorized channel name and link. |
 | Gmail and Calendar/Meet | Enable the corresponding Google Cloud APIs and authorize each separately in Connections. Dot reads meetings, Meet links, and mail headers. Invitations and messages are handled as drafts. |
 | Revoke Google access | Use **Revoke Google permission** under Connections to remove the Google access saved in Agent Tower. |

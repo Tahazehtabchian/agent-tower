@@ -196,6 +196,9 @@ test('Platform credentials are encrypted, redacted, owner-gated, and disabled by
   assert.ok(!tower.store.get('platform_key').includes(syntheticKey));
 });
 test('the owner can set a manual ChatGPT link while API options remain off', async t => {
+  const provider = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('A default installation should never call a provider');
+  });
   const { send } = await boot(t);
   await send('/api/session', { pin: demoPin });
   const base = { service: 'agent-link', pin: demoPin };
@@ -209,6 +212,17 @@ test('the owner can set a manual ChatGPT link while API options remain off', asy
   assert.equal(connections.apiOptions, false);
   assert.equal(connections.businessRuns, false);
   assert.equal(connections.platformRuns, false);
+  const project = await createCase(send);
+  const run = { project: project.id, role: 'assistant', fields: { subject: 'Synthetic example' }, confirm: true };
+  for (const mode of ['business', 'platform']) {
+    const rejected = await send('/api/runs', { ...run, key: randomUUID(), mode });
+    assert.equal(rejected.status, 409);
+    assert.equal(rejected.data.error, mode + '_disabled');
+  }
+  const draft = await send('/api/runs', { ...run, key: randomUUID(), mode: 'draft' });
+  assert.equal(draft.status, 201);
+  assert.equal(draft.data.status, 'ready');
+  assert.equal(provider.mock.callCount(), 0);
 });
 test('Google OAuth verifies state and only reads authorized Calendar, Gmail and YouTube data', async t => {
   const calendar = 'https://www.googleapis.com/auth/calendar.events.readonly';
