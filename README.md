@@ -4,7 +4,9 @@
 
 [پیش‌نمایش عمومی](https://taha-agent-tower-public.vercel.app/) · [نمای پنل مالک](https://taha-agent-tower-public.vercel.app/#admin)
 
-[ویدیوی آموزشی فارسی](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.1/agent-tower-tutorial-fa.mp4) · [راهنمای کار با نقش‌ها و تنظیمات](USER-GUIDE.fa.md)
+[ویدیوی فارسی](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [راهنمای دوزبانهٔ کار با برج](USER-GUIDE.fa.md) · [English README](#english)
+
+[طرح‌های پیشنهادی ساختمان‌ها و پالت رنگ](docs/VISUALS.md)
 
 | بخش | کاربرد |
 | --- | --- |
@@ -59,7 +61,7 @@ npm start
 3. در یک پرونده، نقش و ورودی‌ها را انتخاب کن و از مسیر **پیش‌نویس محلی و دستور ChatGPT** استفاده کن.
 4. روی **کپی دستور** و **بازکردن ChatGPT** بزن. دستور را در گفت‌وگوی Business اجرا کن و پاسخ را به بخش خروجی همان درخواست برگردان.
 
-این مسیر برای استفاده از حساب خودت کلید API نمی‌خواهد. اجرای مدل در خود ChatGPT انجام می‌شود و مصرف تابع تنظیمات همان فضای کاری است. مصرف مستقیم پلن در رابط برج به پشتیبانی رسمی برنامه، اجازهٔ مدیر Business برای همان برنامه و رضایت کاربر نیاز دارد. وضعیت این برج در انتظار دسترسی رسمی است. ثبت پیوند ایجنت یا عمومی‌کردن سورس این دسترسی را ایجاد نمی‌کند. [راهنمای رسمی استفاده از پلن Business در برنامه‌های دیگر](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+این مسیر برای استفاده از حساب خودت کلید API نمی‌خواهد. اجرای مدل در خود ChatGPT انجام می‌شود و مصرف تابع تنظیمات همان فضای کاری است. درخواست مصرف مستقیم پلن در رابط برج ثبت شده و در انتظار تأیید است. این اتصال به مجوز برنامه، اجازهٔ مدیر Business و رضایت کاربر نیاز دارد. [راهنمای رسمی استفاده از پلن Business در برنامه‌های دیگر](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
 
 ## پیش‌نمایش روی Vercel
 
@@ -121,3 +123,91 @@ npm.cmd run test:browser
 | work.jpg | [ANTONI SHKRABA production · Coworkers Discussing Documents](https://www.pexels.com/photo/coworkers-discussing-documents-8837564/) |
 
 Estedad تحت SIL Open Font License عرضه می‌شود. متن مجوز در `public/assets/estedad-license.txt` است. نشان برج در این پروژه رسم شده است.
+
+---
+
+## English
+
+**Agent Tower** is a private workspace for client projects and content production. Assign work to research, writing, design, editing, or review roles. Add approved brand sources to role prompts, then export a production package after the owner signs off. The interface supports Persian and English, light and dark themes, and an owner panel protected by a PIN.
+
+[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [User guide](USER-GUIDE.fa.md#english)
+
+| Area | What you can do |
+| --- | --- |
+| Instagram Studio | Brief, script, edit, and review Reels, carousels, Stories, and posts across 21 roles in seven teams. |
+| YouTube Studio | Plan long-form videos and Shorts with 15 roles covering research, scripting, shot lists, thumbnails, editing, and review. |
+| Work Agents | Use 22 roles for meeting preparation, client follow-up, discovery, proposals, project reporting, and handover. |
+| Knowledge Base and Assistant | Approve brand sources, limit them by case and role, and ask the assistant for relevant excerpts with references. |
+| Production Board and Command Queue | Track case stages and role runs, edit results, and export approved Markdown packages. |
+| Owner Panel | Manage your PIN, save your private ChatGPT agent link, and reach connection and knowledge settings. |
+
+### Install and run
+
+Install [Node.js 24 or later](https://nodejs.org/en/download) and [Git](https://git-scm.com/install/), then open a new terminal.
+
+**Windows PowerShell**
+
+```powershell
+git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
+cd taha-agent-tower-public
+npm.cmd ci
+npm.cmd run build
+npm.cmd start
+```
+
+**macOS Terminal or PowerShell**
+
+```bash
+git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
+cd taha-agent-tower-public
+npm ci
+npm run build
+npm start
+```
+
+Open the [local app](http://127.0.0.1:4173/) or the [owner panel](http://127.0.0.1:4173/#admin) and create an 8–16 digit PIN. On later launches, run only the start command from the project folder. Keep the terminal open while using the app. Supported versions of Chrome and Edge can install it as a standalone window. Video trimming requires [FFmpeg](https://ffmpeg.org/download.html) on PATH or a path set through `TOWER_FFMPEG`.
+
+Each installation keeps its private data in its own `data/` directory. For a private migration, stop both instances and transfer the entire directory securely, including SQLite, the local encryption key, and media.
+
+### Use the Knowledge Base
+
+1. Paste text or upload a `.txt` or `.md` file under **Knowledge Base**.
+2. Choose the brand guide, voice, audience, products, approved examples, or calendar category.
+3. Set the title, source reference, case scope, and allowed roles. A source scoped to all cases is available to its allowed roles across projects.
+4. Approve the source. The approved version and citation can enter a role's prompt or assistant answer. Edits create a new version for approval. Removal affects future retrieval and runs. Existing run and case history follows its own lifecycle.
+
+### Work with ChatGPT Business
+
+1. Sign in to your Business workspace in ChatGPT and copy the link to your private agent.
+2. Save the link under **Owner panel → Private ChatGPT agent link**.
+3. Open a case, select a role, and prepare a local draft with its ChatGPT prompt.
+4. Copy the prompt, run it in the private agent inside ChatGPT, and paste the result back into the case.
+
+All three buildings can use that single private agent link. This workflow uses your ChatGPT session in ChatGPT and requires no Platform API key. The request for direct Business plan use inside Agent Tower has been submitted and awaits approval. App eligibility, workspace administrator permission, and user consent apply to that connection. [OpenAI's guide to using your plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+
+### Produce and review
+
+Create a case in the relevant building and choose a format. Work through brief, script, editing, checklist, review, and approval. Script list items can turn into storyboard cards. A role result can be added to the current stage and edited before review. Reopening a stage clears the approval. Once approved, the Markdown download becomes available. The separate trim tool can create an MP4 clip from an existing MP4, WebM, or QuickTime file.
+
+### Optional connections for an installation administrator
+
+Advanced API settings are hidden by default. They become visible if the relevant credentials are configured on the server or `TOWER_SHOW_API_SETTINGS` is enabled.
+
+| Connection | Authorization and behavior |
+| --- | --- |
+| Owner login | Local PIN with scrypt hashing, an HttpOnly session, and server-side authorization. |
+| ChatGPT handoff | Opens the saved private agent link. Set it in the owner panel or through `TOWER_CHATGPT_AGENT_URL`. |
+| Workspace Agent API | Optional configuration through the owner panel or `TOWER_BUSINESS_TRIGGER_ID` and `TOWER_BUSINESS_TOKEN`. Sending starts disabled and each send needs explicit confirmation. A `202` response indicates queuing. Read the response in the official conversation and return it to the case manually. |
+| OpenAI Platform API | Optional key-based access with separate billing. The settings require explicit enablement and each send requires confirmation. |
+| Google Calendar and Gmail | Enable the corresponding Google Cloud APIs. Register the exact `TOWER_ORIGIN/api/google/callback` URL, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server. Authorize each scope separately. Dot can read meetings, Meet links, and Gmail message headers. Invitations and messages remain drafts. |
+| YouTube | Enable YouTube Data API v3 in the same Google Cloud project and separately approve read-only access. The app displays the authorized channel's name and link. |
+
+See [the environment template](.env.example), [Workspace Agent API](https://developers.openai.com/workspace-agents/trigger-runs), and [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server).
+
+### Architecture, demo, and tests
+
+The app uses TypeScript, HTML and ES modules, Node HTTP, and SQLite. It stores sessions, cases, sources, and requests locally and serves private videos through authenticated routes. The static Vercel demo uses sample cases and disables forms. Run `npm run build:preview` to build it. A full hosted installation needs a persistent Node process, durable storage, HTTPS, and owner authentication.
+
+Run `npm test` for server tests and `npm run test:browser` for browser checks. The browser tests use Edge on Windows. Set `TOWER_BROWSER` for a different Edge or Chromium executable. Screenshots are saved locally in `test-results/`.
+
+The app uses Estedad under the SIL Open Font License, available in [the font license](public/assets/estedad-license.txt). The Persian section above lists the live interface's photo credits. The [bilingual visual board](docs/VISUALS.md#english) shows the proposed color palettes and generated cover concepts.
