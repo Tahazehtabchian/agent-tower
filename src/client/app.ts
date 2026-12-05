@@ -19,7 +19,7 @@ const updateCommands = {
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
   & $towerNpm run build
   if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-  & $towerNpm start
+  & $towerNpm run open
 }`,
   terminal: `(
   set -e
@@ -30,7 +30,7 @@ const updateCommands = {
   git pull --ff-only ${repositoryUrl} main
   npm ci
   npm run build
-  npm start
+  npm run open
 )`
 };
 let release = '';

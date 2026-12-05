@@ -1,6 +1,6 @@
 {
   "name": "taha-agent-tower",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,6 +10,7 @@
     "build": "tsc",
     "build:preview": "npm run build && node scripts/build-preview.mjs",
     "start": "node --env-file-if-exists=.env dist/server/main.js",
+    "open": "node --env-file-if-exists=.env scripts/open-local.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs"
   },

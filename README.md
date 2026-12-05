@@ -29,26 +29,53 @@
 ### Windows · PowerShell
 
 ```powershell
-git clone https://github.com/Tahazehtabchian/agent-tower.git
-cd agent-tower
-npm.cmd ci
-npm.cmd run build
-npm.cmd start
+& {
+  $towerDir = Join-Path $env:LOCALAPPDATA 'AgentTower'
+  if (-not (Test-Path -LiteralPath $towerDir)) {
+    git clone https://github.com/Tahazehtabchian/agent-tower.git $towerDir
+    if ($LASTEXITCODE -ne 0) { throw 'Agent Tower download failed.' }
+  }
+  Push-Location -LiteralPath $towerDir -ErrorAction Stop
+  try {
+    npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+    npm.cmd run build
+    if ($LASTEXITCODE -ne 0) { throw 'Agent Tower build failed.' }
+    $menu = [Environment]::GetFolderPath('Programs')
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut((Join-Path $menu 'Agent Tower.lnk'))
+    $shortcut.TargetPath = $env:ComSpec
+    $shortcut.Arguments = '/d /k npm.cmd run open'
+    $shortcut.WorkingDirectory = $towerDir
+    $shortcut.Description = 'Open Agent Tower'
+    $shortcut.Save()
+    npm.cmd run open
+  } finally { Pop-Location }
+}
 ```
 
 ### macOS · Terminal
 
 ```bash
-git clone https://github.com/Tahazehtabchian/agent-tower.git
-cd agent-tower
-npm ci
-npm run build
-npm start
+(
+  set -e
+  tower_dir="$HOME/Library/Application Support/AgentTower"
+  mkdir -p "$(dirname "$tower_dir")"
+  if [ ! -d "$tower_dir" ]; then
+    git clone https://github.com/Tahazehtabchian/agent-tower.git "$tower_dir"
+  fi
+  cd "$tower_dir"
+  npm ci
+  npm run build
+  npm run open
+)
 ```
 
-همین فرمان‌های مک در PowerShell روی macOS هم قابل استفاده‌اند. تفاوت فرمان ویندوز پسوند `.cmd` است که فایل اجرایی npm را در PowerShell اجرا می‌کند.
+این دستورها برای نصب تازه‌اند. ویندوز برنامه را زیر `%LOCALAPPDATA%\AgentTower` می‌گذارد و میان‌بُر **Agent Tower** را در منوی Start می‌سازد. مک برنامه را در `~/Library/Application Support/AgentTower` می‌گذارد. در هر دو سیستم مرورگر بعد از راه‌اندازی باز می‌شود.
 
-بعد از اجرا، [برج](http://127.0.0.1:4173/) یا [پنل مالک](http://127.0.0.1:4173/#admin) را روی همان لپ‌تاپ باز کن. اولین بار یک رمز شخصی ۸ تا ۱۶ رقمی بساز. اجراهای بعدی از داخل همان پوشه فقط به `npm.cmd start` در ویندوز یا `npm start` در مک نیاز دارند. باز نگه‌داشتن ترمینال، سرور محلی را فعال نگه می‌دارد. برای داشتن پنجرهٔ مستقل، در مرورگرهای سازگار Edge یا Chrome گزینهٔ نصب برنامه را انتخاب کن. اگر ابزار برش ویدیو می‌خواهی، [FFmpeg](https://ffmpeg.org/download.html) را نصب کن و روی PATH قرار بده. `TOWER_FFMPEG` هم می‌تواند مسیر فایل اجرایی را مشخص کند.
+در ویندوز برای دفعات بعد در Start عبارت **Agent Tower** را جست‌وجو کن. در مک، در Terminal دستور `cd "$HOME/Library/Application Support/AgentTower" && npm run open` را اجرا کن. ترمینالِ سرور را هنگام کار باز نگه دار. بار اول در [برج محلی](http://127.0.0.1:4173/) یک رمز ۸ تا ۱۶ رقمی بساز. برای داشتن پنجرهٔ مستقل، در Chrome یا Edge از گزینهٔ نصب برنامه استفاده کن. برای ابزار برش ویدیو، [FFmpeg](https://ffmpeg.org/download.html) روی PATH یا در `TOWER_FFMPEG` لازم است.
+
+**قبلاً نصب کرده‌ای؟** اگر سرور هنوز اجراست، [برج محلی](http://127.0.0.1:4173/) را روی همان لپ‌تاپ باز کن. اگر بسته شده، از همان پوشهٔ قبلی `npm.cmd start` (ویندوز) یا `npm start` (مک) را اجرا کن. برای حفظ داده‌ها، بخش به‌روزرسانی را در همان پوشه دنبال کن. پس از به‌روزرسانی می‌توانی `npm.cmd run open` یا `npm run open` را برای بازشدن خودکار مرورگر اجرا کنی.
 
 داده‌ها در `data/` همان نصب ذخیره می‌شوند. نصب روی لپ‌تاپ دیگر، فضای جداگانه‌ای می‌سازد. برای مهاجرت خصوصی، هر دو سرور را متوقف کن و کل پوشهٔ داده، شامل SQLite، کلید محلی و رسانه‌ها را از راهی امن منتقل کن. مخزن عمومی فقط کد، مستندات و تصاویر رابط را دارد.
 
@@ -70,7 +97,7 @@ npm start
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
   & $towerNpm run build
   if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-  & $towerNpm start
+  & $towerNpm run open
 }
 ```
 
@@ -86,7 +113,7 @@ npm start
   git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
   npm ci
   npm run build
-  npm start
+  npm run open
 )
 ```
 
@@ -195,24 +222,53 @@ Install [Node.js 24 or later](https://nodejs.org/en/download) and [Git](https://
 **Windows PowerShell**
 
 ```powershell
-git clone https://github.com/Tahazehtabchian/agent-tower.git
-cd agent-tower
-npm.cmd ci
-npm.cmd run build
-npm.cmd start
+& {
+  $towerDir = Join-Path $env:LOCALAPPDATA 'AgentTower'
+  if (-not (Test-Path -LiteralPath $towerDir)) {
+    git clone https://github.com/Tahazehtabchian/agent-tower.git $towerDir
+    if ($LASTEXITCODE -ne 0) { throw 'Agent Tower download failed.' }
+  }
+  Push-Location -LiteralPath $towerDir -ErrorAction Stop
+  try {
+    npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+    npm.cmd run build
+    if ($LASTEXITCODE -ne 0) { throw 'Agent Tower build failed.' }
+    $menu = [Environment]::GetFolderPath('Programs')
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut((Join-Path $menu 'Agent Tower.lnk'))
+    $shortcut.TargetPath = $env:ComSpec
+    $shortcut.Arguments = '/d /k npm.cmd run open'
+    $shortcut.WorkingDirectory = $towerDir
+    $shortcut.Description = 'Open Agent Tower'
+    $shortcut.Save()
+    npm.cmd run open
+  } finally { Pop-Location }
+}
 ```
 
-**macOS Terminal or PowerShell**
+**macOS Terminal**
 
 ```bash
-git clone https://github.com/Tahazehtabchian/agent-tower.git
-cd agent-tower
-npm ci
-npm run build
-npm start
+(
+  set -e
+  tower_dir="$HOME/Library/Application Support/AgentTower"
+  mkdir -p "$(dirname "$tower_dir")"
+  if [ ! -d "$tower_dir" ]; then
+    git clone https://github.com/Tahazehtabchian/agent-tower.git "$tower_dir"
+  fi
+  cd "$tower_dir"
+  npm ci
+  npm run build
+  npm run open
+)
 ```
 
-Open the [local app](http://127.0.0.1:4173/) or the [owner panel](http://127.0.0.1:4173/#admin) and create an 8–16 digit PIN. On later launches, run only the start command from the project folder. Keep the terminal open while using the app. Supported versions of Chrome and Edge can install it as a standalone window. Video trimming requires [FFmpeg](https://ffmpeg.org/download.html) on PATH or a path set through `TOWER_FFMPEG`.
+These commands are for a new install. Windows keeps the project in `%LOCALAPPDATA%\AgentTower` and creates an **Agent Tower** shortcut in Start. macOS keeps the project in `~/Library/Application Support/AgentTower`. Both open the browser when the server is ready.
+
+On Windows, search Start for **Agent Tower** next time. On macOS, run `cd "$HOME/Library/Application Support/AgentTower" && npm run open` in Terminal. Keep the server terminal open and create an 8–16 digit PIN on your first visit to the [local app](http://127.0.0.1:4173/). Chrome and Edge can also install it as a standalone window. Video trimming requires [FFmpeg](https://ffmpeg.org/download.html) on PATH or a path set through `TOWER_FFMPEG`.
+
+**Already installed?** If the server is running, open the [local app](http://127.0.0.1:4173/) on that laptop. Otherwise run `npm.cmd start` on Windows or `npm start` on macOS from your existing project folder. Update that same folder to keep its data. After updating, `npm.cmd run open` or `npm run open` can start the server and open the browser.
 
 Each installation keeps its private data in its own `data/` directory. For a private migration, stop both instances and transfer the entire directory securely, including SQLite, the local encryption key, and media.
 
@@ -234,7 +290,7 @@ For a local installation, stop the running server with **Ctrl+C** and run one bl
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
   & $towerNpm run build
   if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-  & $towerNpm start
+  & $towerNpm run open
 }
 ```
 
@@ -250,7 +306,7 @@ For a local installation, stop the running server with **Ctrl+C** and run one bl
   git pull --ff-only https://github.com/Tahazehtabchian/agent-tower.git main
   npm ci
   npm run build
-  npm start
+  npm run open
 )
 ```
 

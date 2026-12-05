@@ -4,7 +4,7 @@
 
 ## شروع سریع
 
-۱. نسخهٔ نصب‌شده را روی [همین کامپیوتر](http://127.0.0.1:4173/) باز کنید و رمز عددی ۸ تا ۱۶ رقمی خودتان را بسازید. در ویندوز، اگر پروژه را از قبل دارید، از پوشهٔ خود پروژه `npm.cmd start` را اجرا کنید. دستور `git clone` برای دریافت نسخه در یک پوشهٔ تازه است و نشانی کامل مخزن باید روی همان خط باشد.
+۱. پس از نصب طبق README، [برج محلی](http://127.0.0.1:4173/) در مرورگر باز می‌شود. یک رمز عددی ۸ تا ۱۶ رقمی بسازید. در ویندوز برای دفعات بعد **Agent Tower** را در منوی Start جست‌وجو کنید. اگر نسخه را قبلاً در پوشهٔ دیگری نصب کرده‌اید، راهنمای به‌روزرسانی README را در همان پوشه دنبال کنید.
 
 ۲. یک ساختمان و قالب انتخاب کنید، پرونده بسازید و موضوع و هدف را در بریف بنویسید. برای نمونه، در اینستاگرام قالب ریلز را انتخاب و مخاطب را «دانشجویان» تعریف کنید.
 
@@ -51,7 +51,7 @@
 
 ### Quick start
 
-1. Open the [local installation](http://127.0.0.1:4173/) and create an 8–16 digit PIN. On Windows, run `npm.cmd start` from the existing project folder. The `git clone` command downloads a fresh checkout and takes the full repository URL on the same line.
+1. Follow the installation steps in the README. The [local app](http://127.0.0.1:4173/) opens in your browser so you can create an 8–16 digit PIN. On Windows, search for **Agent Tower** in Start to open it again. For an older installation in a different folder, follow the update instructions in that same folder.
 2. Pick a building and format, create a case, and describe your subject and goal in the brief. For example, select Instagram Reel and define the audience as university students.
 3. Add your brand guide under **Knowledge Base**. Choose the title, source reference, category, case scope, and allowed roles, then approve the source. Approved versions enter role prompts with citations. Approve the source again after editing it.
 4. Open the relevant role, complete its inputs, and prepare a draft. Edit and save the result or add it to the active stage of the case.
