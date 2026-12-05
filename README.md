@@ -137,6 +137,22 @@
 
 برای **Claude یا Gemini** از همان پرونده پیش‌نویس محلی بساز، دستور را کپی کن و سرویس را با یکی از دکمه‌های کنار پیش‌نویس باز کن. در وب‌سایت همان سرویس با حساب خودت وارد شو و پاسخ را دستی به پرونده برگردان. آماده‌کردن دستور در برج سهمیهٔ آنلاین مصرف نمی‌کند. ارسال آن به سرویس انتخابی تابع محدودیت‌های حساب و پلن همان سرویس است.
 
+### ورود از خود برج و درخواست مجوز
+
+- **برای کاربران، همین حالا** در نسخهٔ نصب‌شده از «اتصال‌ها» یا کنار پیش‌نویس، سرویس را باز کن. در صفحهٔ رسمی سرویس با حساب خودت وارد شو، دستور را آنجا اجرا کن و جواب را به پرونده برگردان. برای این مسیر فرم یا پیام به OpenAI و Anthropic لازم نیست.
+- **برای توسعه‌دهندهٔ برج** دکمهٔ رسمی **Sign in with ChatGPT** و استفاده از پلن باید در خود برنامه پیاده‌سازی شوند. برای سایت میزبانی‌شده، درخواست دسترسی را سازندهٔ برنامه می‌فرستد. پس از فعال‌شدن این مسیر، هر کاربر در صفحهٔ رسمی OpenAI رضایت خودش را می‌دهد. در Business، اجازهٔ مدیر فضای کاری برای مصرف پلن هم لازم است. OpenAI برای برنامه‌های محلیِ متن‌باز واجد شرایط راهنمای جداگانه دارد. ورود مستقیم در نسخهٔ فعلی برج فعال نیست. [راهنمای OpenAI برای کاربران](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) · [راهنمای توسعهٔ نصب محلی](https://developers.openai.com/siwc/token-sharing-open-source)
+- **برای Claude**، قابلیت رسمی Linked Billing به سازمان Claude Console و برنامه‌های پشتیبانی‌شده مربوط است. اشتراک‌های گفت‌وگوی Claude قابل اتصال از این مسیر نیستند. برج فعلاً دکمهٔ بازکردن Claude را برای اجرای دستی دارد. [راهنمای Anthropic](https://support.claude.com/en/articles/18467148-use-your-claude-platform-account-in-a-third-party-app)
+
+متن زیر را سازندهٔ برنامه می‌تواند در بخش توضیح محصول وارد کند. گزینهٔ **Sign in and ChatGPT plan use for AI requests** را انتخاب کنید. [فرم رسمی OpenAI](https://openai.com/form/sign-in-with-chatgpt-interest/)
+
+> Hello OpenAI team, I maintain Agent Tower, a local-first application for organizing client work and producing content. It currently prepares editable prompts for Instagram, YouTube, and work roles. Users can open ChatGPT with their own account, run a prompt there, and save the reply back to their case in Agent Tower. The hosted demo is read-only.
+>
+> I’d like to add Sign in with ChatGPT and optional ChatGPT plan usage for eligible requests in a future hosted version. Each user would authorize their own account, and Business usage would require the workspace administrator’s permission. We do not need access to conversation history or memories. Could you confirm eligibility and onboarding requirements for the hosted version and whether our downloadable local app should follow the separate local integration path?
+>
+> Public repository — https://github.com/Tahazehtabchian/agent-tower
+>
+> Read-only demo — https://taha-agent-tower-public.vercel.app/
+
 ## پیش‌نمایش روی Vercel
 
 بیلد `npm run build:preview` یک سایت ایستا با پرونده‌های نمایشی می‌سازد. داشبورد و پنل مالک برای بازدید در دسترس‌اند. فرم‌ها در پیش‌نمایش غیرفعال‌اند و دادهٔ خصوصی، اعتبارنامه یا سرور ورود در خروجی قرار نمی‌گیرد. برای کار واقعی از اجرای محلی استفاده کن. استقرار نسخهٔ کامل به فرایند پایدار Node، ذخیره‌سازی پایدار، HTTPS و احراز هویت مناسب نیاز دارد. فایل‌سیستم موقت Vercel Functions محل نگهداری SQLite یا ویدیوهای مالک نیست. [مستند فایل‌سیستم Vercel Functions](https://vercel.com/docs/functions/runtimes#file-system-support)
@@ -329,6 +345,12 @@ For a local installation, stop the running server with **Ctrl+C** and run one bl
 All three buildings can use that single private agent link. This workflow uses your ChatGPT session in ChatGPT and requires no Platform API key. Direct Business plan usage inside Agent Tower is unavailable in the public version. App eligibility, workspace administrator permission, and user consent apply to that connection. [OpenAI's guide to using your plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
 
 For **Claude or Gemini**, prepare a local draft in the same case and copy its prompt. Open the provider using the buttons next to the draft, sign in on the provider's site, and paste the result back into Agent Tower. Draft preparation uses no online allowance. Submitting the prompt follows the limits of the account and plan you select with the provider.
+
+### Account authorization in Agent Tower
+
+- **Users today** can open ChatGPT, Claude, or Gemini from **Connections** or a local draft in the installed app. Sign in on the provider’s site, run the copied prompt, and paste the reply back into the case. This workflow requires no support request to OpenAI or Anthropic.
+- **For the maintainer**, in-app Sign in with ChatGPT and plan usage require an integration. The maintainer submits the interest form for a hosted version. Once enabled, each user authorizes their own account on OpenAI’s sign-in page. Business plan usage also requires workspace administrator permission. OpenAI documents a separate path for eligible local open-source tools. Direct sign-in is unavailable in the current Agent Tower version. [ChatGPT plan usage guide](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) · [Local integration developer guide](https://developers.openai.com/siwc/token-sharing-open-source) · [Official interest form](https://openai.com/form/sign-in-with-chatgpt-interest/) · [Copyable maintainer request](#ورود-از-خود-برج-و-درخواست-مجوز)
+- **For Claude**, Anthropic’s linked billing is for eligible Claude Console organizations in participating apps. Claude chat subscriptions cannot be linked through it. Agent Tower currently opens Claude for the manual workflow. [Anthropic linked billing guide](https://support.claude.com/en/articles/18467148-use-your-claude-platform-account-in-a-third-party-app)
 
 ### Produce and review
 
