@@ -4,7 +4,7 @@
 
 [پیش‌نمایش عمومی](https://taha-agent-tower-public.vercel.app/) · [نمای پنل مالک](https://taha-agent-tower-public.vercel.app/#admin)
 
-[ویدیوی فارسی](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [راهنمای دوزبانهٔ کار با برج](USER-GUIDE.fa.md) · [English README](#english)
+[ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [راهنمای دوزبانهٔ کار با برج](USER-GUIDE.fa.md) · [English README](#english)
 
 [طرح‌های پیشنهادی ساختمان‌ها و پالت رنگ](docs/VISUALS.md)
 
@@ -24,8 +24,8 @@
 ### Windows · PowerShell
 
 ```powershell
-git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
-cd taha-agent-tower-public
+git clone https://github.com/Tahazehtabchian/agent-tower.git
+cd agent-tower
 npm.cmd ci
 npm.cmd run build
 npm.cmd start
@@ -34,8 +34,8 @@ npm.cmd start
 ### macOS · Terminal
 
 ```bash
-git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
-cd taha-agent-tower-public
+git clone https://github.com/Tahazehtabchian/agent-tower.git
+cd agent-tower
 npm ci
 npm run build
 npm start
@@ -130,7 +130,7 @@ Estedad تحت SIL Open Font License عرضه می‌شود. متن مجوز د�
 
 **Agent Tower** is a private workspace for client projects and content production. Assign work to research, writing, design, editing, or review roles. Add approved brand sources to role prompts, then export a production package after the owner signs off. The interface supports Persian and English, light and dark themes, and an owner panel protected by a PIN.
 
-[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [User guide](USER-GUIDE.fa.md#english)
+[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [User guide](USER-GUIDE.fa.md#english)
 
 | Area | What you can do |
 | --- | --- |
@@ -148,8 +148,8 @@ Install [Node.js 24 or later](https://nodejs.org/en/download) and [Git](https://
 **Windows PowerShell**
 
 ```powershell
-git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
-cd taha-agent-tower-public
+git clone https://github.com/Tahazehtabchian/agent-tower.git
+cd agent-tower
 npm.cmd ci
 npm.cmd run build
 npm.cmd start
@@ -158,8 +158,8 @@ npm.cmd start
 **macOS Terminal or PowerShell**
 
 ```bash
-git clone https://github.com/Tahazehtabchian/taha-agent-tower-public.git
-cd taha-agent-tower-public
+git clone https://github.com/Tahazehtabchian/agent-tower.git
+cd agent-tower
 npm ci
 npm run build
 npm start

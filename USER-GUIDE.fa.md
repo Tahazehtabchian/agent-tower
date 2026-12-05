@@ -1,6 +1,6 @@
 # راهنمای کار با برج ایجنت‌ها
 
-[ویدیوی فارسی ۲:۲۹ دقیقه‌ای](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [پیش‌نمایش](https://taha-agent-tower-public.vercel.app/) · [راهنمای نصب](README.md#نصب-و-اجرا) · [English guide](#english)
+[ویدیوی فارسی ۲:۲۹ دقیقه‌ای](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [پیش‌نمایش](https://taha-agent-tower-public.vercel.app/) · [راهنمای نصب](README.md#نصب-و-اجرا) · [English guide](#english)
 
 ## شروع سریع
 
@@ -46,7 +46,7 @@
 
 ## English
 
-[English walkthrough, 2:29](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian walkthrough](https://github.com/Tahazehtabchian/taha-agent-tower-public/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [Public preview](https://taha-agent-tower-public.vercel.app/) · [Install Agent Tower](README.md#install-and-run)
+[English walkthrough, 2:29](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [Public preview](https://taha-agent-tower-public.vercel.app/) · [Install Agent Tower](README.md#install-and-run)
 
 ### Quick start
 
