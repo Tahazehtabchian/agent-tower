@@ -70,6 +70,9 @@ try {
   await page.locator('form[data-form="run"] button').click();
   await page.waitForURL('**/#run/*');
   assert.match(await page.locator('textarea[name="result"]').inputValue(), /clear, informal tone/);
+  for (const url of ['https://chatgpt.com/', 'https://claude.ai/', 'https://gemini.google.com/']) {
+    assert.equal(await page.locator('main a[href="' + url + '"]').count(), 1);
+  }
   assert.deepEqual(errors, []);
 
   for (const width of [1440, 390]) {

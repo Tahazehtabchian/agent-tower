@@ -1,10 +1,15 @@
 # برج ایجنت‌ها · Agent Tower
 
+| آموزش | فارسی | English |
+| --- | --- | --- |
+| کار با برج و حساب شخصی | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-fa.mp4) | [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-en.mp4) |
+| سهمیه، اعتبار و صورتحساب | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-fa.mp4) | [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-en.mp4) |
+
 برج ایجنت‌ها یک فضای خصوصی برای پیش‌بردن پرونده‌های مشتری و تولید محتواست. می‌توانی کار را به نقش‌های تحقیق، نویسندگی، طراحی یا بازبینی بسپاری، راهنمای برند را به دستور هر نقش اضافه کنی و پس از تأیید، بستهٔ تولید بگیری. رابط فارسی و انگلیسی، تم روشن و تیره و پنل مالک با رمز عددی دارد.
 
 [پیش‌نمایش عمومی](https://taha-agent-tower-public.vercel.app/) · [نمای پنل مالک](https://taha-agent-tower-public.vercel.app/#admin)
 
-[ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [English video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [راهنمای دوزبانهٔ کار با برج](USER-GUIDE.fa.md) · [English README](#english)
+[راهنمای دوزبانهٔ کار با برج](USER-GUIDE.fa.md) · [English README](#english)
 
 [طرح‌های پیشنهادی ساختمان‌ها و پالت رنگ](docs/VISUALS.md)
 
@@ -64,6 +69,8 @@ npm start
 4. روی **کپی دستور** و **بازکردن ChatGPT** بزن. دستور را در گفت‌وگوی Business اجرا کن و پاسخ را به بخش خروجی همان درخواست برگردان.
 
 این مسیر کلید API نمی‌خواهد. مصرف مستقیم پلن در رابط برج در نسخهٔ عمومی در دسترس نیست. این اتصال به مجوز برنامه، اجازهٔ مدیر Business و رضایت کاربر نیاز دارد. [راهنمای رسمی استفاده از پلن Business در برنامه‌های دیگر](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+
+برای **Claude یا Gemini** از همان پرونده پیش‌نویس محلی بساز، دستور را کپی کن و سرویس را با یکی از دکمه‌های کنار پیش‌نویس باز کن. در وب‌سایت همان سرویس با حساب خودت وارد شو و پاسخ را دستی به پرونده برگردان. آماده‌کردن دستور در برج سهمیهٔ آنلاین مصرف نمی‌کند. ارسال آن به سرویس انتخابی تابع محدودیت‌های حساب و پلن همان سرویس است.
 
 ## پیش‌نمایش روی Vercel
 
@@ -132,7 +139,7 @@ Estedad تحت SIL Open Font License عرضه می‌شود. متن مجوز د�
 
 **Agent Tower** is a private workspace for client projects and content production. Assign work to research, writing, design, editing, or review roles. Add approved brand sources to role prompts, then export a production package after the owner signs off. The interface supports Persian and English, light and dark themes, and an owner panel protected by a PIN.
 
-[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-en.mp4) · [Persian video](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.2/agent-tower-tutorial-fa.mp4) · [User guide](USER-GUIDE.fa.md#english)
+[Public preview](https://taha-agent-tower-public.vercel.app/) · [Owner panel preview](https://taha-agent-tower-public.vercel.app/#admin) · [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-tutorial-en.mp4) · [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.3/agent-tower-credits-en.mp4) · [User guide](USER-GUIDE.fa.md#english)
 
 | Area | What you can do |
 | --- | --- |
@@ -188,6 +195,8 @@ Each installation keeps its private data in its own `data/` directory. For a pri
 4. Copy the prompt, run it in the private agent inside ChatGPT, and paste the result back into the case.
 
 All three buildings can use that single private agent link. This workflow uses your ChatGPT session in ChatGPT and requires no Platform API key. Direct Business plan usage inside Agent Tower is unavailable in the public version. App eligibility, workspace administrator permission, and user consent apply to that connection. [OpenAI's guide to using your plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+
+For **Claude or Gemini**, prepare a local draft in the same case and copy its prompt. Open the provider using the buttons next to the draft, sign in on the provider's site, and paste the result back into Agent Tower. Draft preparation uses no online allowance. Submitting the prompt follows the limits of the account and plan you select with the provider.
 
 ### Produce and review
 

@@ -234,16 +234,25 @@ export function runCard(run: Run, state: State) {
     e(project?.title) + ' · ' + modeLabel(run.mode) + ' · ' + tidyTime(run.created) + '</small></div><span class="status ' +
     run.status + '">' + l(statuses[run.status]) + '</span>' + arrow() + '</a>';
 }
+function browserAssistantLinks(chatgptUrl: string) {
+  return external(chatgptUrl, t('بازکردن ChatGPT','Open ChatGPT')) +
+    external('https://claude.ai/', t('بازکردن Claude','Open Claude')) +
+    external('https://gemini.google.com/', t('بازکردن Gemini','Open Gemini'));
+}
 export function runDetails(run: Run, state: State) {
   const project = state.projects.find(item => item.id === run.project);
   return panel(t('جزئیات اجرا','Run details'), '<div class="card-footer"><span>' + modeLabel(run.mode) +
     '</span><span class="status ' + run.status + '">' + l(statuses[run.status]) + '</span></div>' +
     (run.error ? '<p class="error" dir="ltr">' + e(run.error) + '</p>' : '') +
     '<div class="actions">' + action('copy', t('کپی دستور','Copy prompt'), run.id) +
-    external(run.url || state.connections.agentUrl, run.url ? t('گفت‌وگوی رسمی','Official conversation') : t('بازکردن ChatGPT','Open ChatGPT')) +
+    (run.mode === 'draft' ? browserAssistantLinks(state.connections.agentUrl) :
+      external(run.url || state.connections.agentUrl, run.url ? t('گفت‌وگوی رسمی','Official conversation') : t('بازکردن ChatGPT','Open ChatGPT'))) +
     (run.mode !== 'draft' && ['running','queued'].includes(run.status) ? action('poll', t('به‌روزرسانی وضعیت','Refresh status'), run.id) : '') +
     (run.mode === 'business' && ['service_unreachable','interrupted'].includes(run.error) ? action('retry', t('تلاش دوباره با همان کلید','Retry with the same key'), run.id) : '') +
-    '</div><details><summary>' + t('دیدن دستور','View prompt') + '</summary><pre>' + e(run.prompt) + '</pre></details>' +
+    '</div>' + (run.mode === 'draft' ? '<p>' +
+      t('دستور را کپی کنید، در سرویس انتخابی با حساب خودتان اجرا کنید و پاسخ را اینجا بچسبانید.',
+        'Copy the prompt, run it in the chosen service using your own account, and paste the reply here.') + '</p>' : '') +
+    '<details><summary>' + t('دیدن دستور','View prompt') + '</summary><pre>' + e(run.prompt) + '</pre></details>' +
     '<form class="form" data-form="result" data-id="' + run.id + '" data-revision="' + run.saved + '">' +
     area('result', t('خروجی قابل ویرایش یا پاسخ واردشده از ChatGPT','Editable result or reply imported from ChatGPT'), run.result, 'required maxlength="120000"') +
     '<div class="actions">' + button(t('ذخیرهٔ خروجی','Save result'), true) +
@@ -265,10 +274,10 @@ export function connections(state: State, googleError = false) {
     t('مجوزها و کلیدهای اختیاری را خودتان برای نصب خودتان تنظیم می‌کنید. پیش‌نویس محلی با سهمیهٔ آنلاین اجرا نمی‌شود.',
       'Set up permissions and optional keys for your own installation. Local drafts do not use an online quota.')) +
     (googleError ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
-    '<div class="knowledge-grid">' + panel(t('حساب ChatGPT خودتان','Your ChatGPT account'), '<p>' +
-    t('دستور نقش را کپی کنید، در ChatGPT با حساب خودتان وارد شوید و نتیجه را به پرونده برگردانید. مصرف این مسیر به همان حساب مربوط است.',
-      'Copy the role prompt, sign in to ChatGPT with your own account, then paste the reply into the case. Usage follows that account.') +
-    '</p><div class="actions">' + external(c.agentUrl, t('بازکردن ChatGPT','Open ChatGPT')) +
+    '<div class="knowledge-grid">' + panel(t('اجرای دستی با حساب خودتان','Manual use with your own account'), '<p>' +
+    t('دستور نقش را کپی کنید، در ChatGPT، Claude یا Gemini با حساب خودتان وارد شوید و نتیجه را به پرونده برگردانید. مصرف تابع حساب و سرویس انتخابی است.',
+      'Copy the role prompt, sign in to ChatGPT, Claude, or Gemini with your own account, then paste the reply into the case. Usage follows the account and service you choose.') +
+    '</p><div class="actions">' + browserAssistantLinks(c.agentUrl) +
     link('admin', t('ثبت پیوند ایجنت خصوصی','Set private agent link')) + '</div>') +
     panel(t('استفادهٔ مستقیم از پلن ChatGPT','Direct ChatGPT plan usage'), '<p>' +
       t('این برج هنوز مجوز استفادهٔ مستقیم از پلن Business را ندارد. اجرای دستور داخل ChatGPT با حساب خودتان آماده است.',
