@@ -1,0 +1,20 @@
+{
+  "name": "taha-agent-tower",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server/main.js",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.5.0",
+    "playwright-core": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

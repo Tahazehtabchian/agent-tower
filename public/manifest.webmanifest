@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "برج ایجنت‌ها · Agent Tower",
+  "short_name": "Agent Tower",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#292e23",
+  "background_color": "#f9f7ef",
+  "icons": [
+    { "src": "/assets/tower-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/tower-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
