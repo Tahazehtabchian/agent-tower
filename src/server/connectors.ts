@@ -5,6 +5,7 @@ import { Problem } from './workflow.js';
 
 const calendarScope = 'https://www.googleapis.com/auth/calendar.events.readonly';
 const gmailScope = 'https://www.googleapis.com/auth/gmail.readonly';
+const youtubeScope = 'https://www.googleapis.com/auth/youtube.readonly';
 const knownBusinessErrors = new Set(['insufficient_workspace_credits', 'dispatch_failed', 'run_failed']);
 const remoteStatuses: Record<string, Status> = {
   queued: 'queued', in_progress: 'running', suspended: 'running', completed: 'succeeded', failed: 'failed'
@@ -97,7 +98,8 @@ export class Connectors {
       platform, platformRuns: platform && platformEnabled === 'true',
       googleSetup: Boolean(this.config.GOOGLE_CLIENT_ID && this.config.GOOGLE_CLIENT_SECRET),
       calendar: google.scopes.includes(calendarScope), gmail: google.scopes.includes(gmailScope), video,
-      apiOptions: this.config.TOWER_SHOW_API_SETTINGS === 'true' || business || platform
+      apiOptions: this.config.TOWER_SHOW_API_SETTINGS === 'true' || business || platform,
+      youtube: google.scopes.includes(youtubeScope)
     };
   }
   private businessUrl(run: Run) {
@@ -164,7 +166,8 @@ export class Connectors {
   }
   googleStart(session: string, requested: unknown) {
     if (!this.state(false).googleSetup) throw new Problem(409, 'google_setup_required');
-    const scope = requested === 'gmail' ? gmailScope : requested === 'calendar' ? calendarScope : '';
+    const scope = requested === 'gmail' ? gmailScope : requested === 'calendar' ? calendarScope :
+      requested === 'youtube' ? youtubeScope : '';
     if (!scope) throw new Problem(400, 'required');
     const state = token();
     const verifier = token() + token();
@@ -198,7 +201,7 @@ export class Connectors {
     });
     const refresh = payload.refresh_token;
     if (typeof refresh !== 'string' || !refresh) throw new Problem(502, 'google_authorization_failed');
-    const scopes = String(payload.scope).split(' ').filter(scope => scope === calendarScope || scope === gmailScope);
+    const scopes = String(payload.scope).split(' ').filter(scope => [calendarScope, gmailScope, youtubeScope].includes(scope));
     if (!scopes.length) throw new Problem(403, 'google_authorization_failed');
     this.saveSecret('google', JSON.stringify({ refresh, scopes }));
   }
@@ -212,11 +215,21 @@ export class Connectors {
     }
     this.store.forget('google');
   }
-  async googleRead(kind: 'calendar' | 'gmail') {
+  async googleRead(kind: 'calendar' | 'gmail' | 'youtube') {
     const { refresh, scopes } = this.googleCredential();
-    if (!refresh || !scopes.includes(kind === 'calendar' ? calendarScope : gmailScope)) throw new Problem(409, 'google_setup_required');
+    const scope = { calendar: calendarScope, gmail: gmailScope, youtube: youtubeScope }[kind];
+    if (!refresh || !scopes.includes(scope)) throw new Problem(409, 'google_setup_required');
     const { access_token } = await this.googleToken({ grant_type: 'refresh_token', refresh_token: refresh });
     const headers = { Authorization: 'Bearer ' + access_token };
+    if (kind === 'youtube') {
+      const params = new URLSearchParams({ part: 'snippet', mine: 'true', maxResults: '10', fields: 'items(id,snippet(title,customUrl))' });
+      const { response, payload } = await provider('https://www.googleapis.com/youtube/v3/channels?' + params, { headers });
+      if (!response.ok) throw new Problem(502, 'google_read_failed');
+      return (payload.items || []).map((item: { id: string; snippet?: { title?: string; customUrl?: string } }) => ({
+        title: item.snippet?.title || '', detail: item.snippet?.customUrl || '',
+        url: /^[\w-]+$/.test(item.id) ? 'https://www.youtube.com/channel/' + item.id : ''
+      }));
+    }
     if (kind === 'calendar') {
       const params = new URLSearchParams({ singleEvents: 'true', orderBy: 'startTime', timeMin: new Date().toISOString(),
         maxResults: '15', fields: 'items(summary,start,hangoutLink,htmlLink)' });

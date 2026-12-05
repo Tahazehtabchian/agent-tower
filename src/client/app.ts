@@ -21,7 +21,7 @@ const previewState: State = {
   sources: [], runs: [],
   connections: {
     business: false, businessRuns: false, businessError: '', agentUrl: 'https://chatgpt.com/',
-    platform: false, platformRuns: false, googleSetup: false, calendar: false, gmail: false, video: false, apiOptions: false
+    platform: false, platformRuns: false, googleSetup: false, calendar: false, gmail: false, video: false, apiOptions: false, youtube: false
   }
 };
 let session: Session = { allowed: false, setup: false, setupToken: false };
@@ -262,8 +262,8 @@ async function copy(value: string) {
   await navigator.clipboard.writeText(value);
   notify(t('دستور کپی شد.','Prompt copied.'));
 }
-const meetLink = (value: string) => {
-  try { const url = new URL(value); return url.origin === 'https://meet.google.com' ? url.href : ''; }
+const googleLink = (value: string) => {
+  try { const url = new URL(value); return ['https://meet.google.com', 'https://www.youtube.com'].includes(url.origin) ? url.href : ''; }
   catch { return ''; }
 };
 async function handle(name: string, value: string, target: HTMLButtonElement) {
@@ -314,9 +314,9 @@ async function handle(name: string, value: string, target: HTMLButtonElement) {
     const rows = await request<{ title: string; detail: string; url: string }[]>('/api/google/' + value);
     const element = document.querySelector('#google-' + value);
     if (element) element.innerHTML = rows.map(item => {
-      const url = meetLink(item.url);
+      const url = googleLink(item.url);
       return '<div class="google-result"><strong>' + e(item.title) + '</strong><small>' + e(item.detail) + '</small>' +
-        (url ? external(url, t('بازکردن Meet','Open Meet')) : '') + '</div>';
+        (url ? external(url, value === 'youtube' ? t('بازکردن کانال','Open channel') : t('بازکردن Meet','Open Meet')) : '') + '</div>';
     }).join('') || empty(t('موردی پیدا نشد.','No items found.'));
     return;
   } else return;

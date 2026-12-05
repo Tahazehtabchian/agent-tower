@@ -281,9 +281,11 @@ export function connections(state: State, googleError = false) {
     panel('OpenAI Platform API', '<p>' + (c.platformRuns ? t('ارسال با کلید Platform و تأیید مالک فعال است.', 'Platform key dispatch is available with owner confirmation.') :
       t('در حالت غیرفعال. مدیریت کلید و مدل در پنل مالک است.', 'Disabled. Manage the key and model in the owner panel.')) + '</p>' +
       link('admin', t('مدیریت اتصال','Manage connection'))) : '') +
-    panel(t('گوگل · دات','Google · Dot'), oauthButton('calendar', 'Google Calendar / Meet', c.calendar, c.googleSetup) +
-      oauthButton('gmail', 'Gmail', c.gmail, c.googleSetup) + (c.googleSetup ? '' : '<p>' + t('به شناسهٔ OAuth محیط سرور نیاز است.', 'Server OAuth credentials are required.') + '</p>') +
-      ((c.calendar || c.gmail) ? '<div class="actions">' + action('google-disconnect', t('لغو مجوز گوگل','Revoke Google access')) +
+    panel(t('گوگل · دات و یوتیوب','Google · Dot and YouTube'), oauthButton('calendar', 'Google Calendar / Meet', c.calendar, c.googleSetup) +
+      oauthButton('gmail', 'Gmail', c.gmail, c.googleSetup) + oauthButton('youtube', 'YouTube', c.youtube, c.googleSetup) +
+      (c.youtube ? action('google-read', t('نمایش کانال‌های من','Load my channels'), 'youtube') + '<div id="google-youtube"></div>' : '') +
+      (c.googleSetup ? '' : '<p>' + t('به شناسهٔ OAuth محیط سرور نیاز است.', 'Server OAuth credentials are required.') + '</p>') +
+      ((c.calendar || c.gmail || c.youtube) ? '<div class="actions">' + action('google-disconnect', t('لغو مجوز گوگل','Revoke Google access')) +
       link('dot', t('بازکردن دات','Open Dot')) + '</div>' : '')) + '</div>';
 }
 export function dot(state: State) {

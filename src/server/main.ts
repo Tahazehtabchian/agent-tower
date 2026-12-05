@@ -305,6 +305,7 @@ export function createTower(config = process.env) {
     }
     if (method === 'GET' && (path === '/api/google/calendar' || path === '/api/google/gmail'))
       return json(res, await connectors.googleRead(path.endsWith('calendar') ? 'calendar' : 'gmail'));
+    if (method === 'GET' && path === '/api/google/youtube') return json(res, await connectors.googleRead('youtube'));
     throw new Problem(404, 'not_found');
   }
   const server = createServer({ requestTimeout: 180_000 }, async (req, res) => {

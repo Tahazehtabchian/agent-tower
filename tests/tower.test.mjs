@@ -210,9 +210,10 @@ test('the owner can set a manual ChatGPT link while API options remain off', asy
   assert.equal(connections.businessRuns, false);
   assert.equal(connections.platformRuns, false);
 });
-test('Google OAuth verifies state and only reads authorized Calendar and Gmail data', async t => {
+test('Google OAuth verifies state and only reads authorized Calendar, Gmail and YouTube data', async t => {
   const calendar = 'https://www.googleapis.com/auth/calendar.events.readonly';
   const gmail = 'https://www.googleapis.com/auth/gmail.readonly';
+  const youtube = 'https://www.googleapis.com/auth/youtube.readonly';
   const refresh = 'synthetic-google-refresh';
   let grant = calendar;
   let calls = 0;
@@ -230,6 +231,10 @@ test('Google OAuth verifies state and only reads authorized Calendar and Gmail d
     if (url === 'https://oauth2.googleapis.com/revoke') return new Response(null, { status: 200 });
     assert.equal(options.headers.Authorization, 'Bearer synthetic-access');
     assert.equal(options.method, undefined);
+    if (url.includes('/youtube/v3/channels?')) {
+      assert.equal(new URL(url).searchParams.get('mine'), 'true');
+      return Response.json({ items: [{ id: 'UCdemo', snippet: { title: 'Demo channel', customUrl: '@demo' } }] });
+    }
     if (url.includes('/calendar/v3/')) return Response.json({ items: [{ summary: 'Demo event', hangoutLink: 'https://meet.google.com/demo' }] });
     if (url.includes('/messages/demo?')) return Response.json({ payload: { headers: [{ name: 'Subject', value: 'Demo mail' }] } });
     assert.match(url, /^https:\/\/gmail\.googleapis\.com\//);
@@ -252,6 +257,12 @@ test('Google OAuth verifies state and only reads authorized Calendar and Gmail d
   assert.equal(incremental.searchParams.get('scope'), gmail);
   await send('/api/google/callback?state=' + incremental.searchParams.get('state') + '&code=code');
   assert.equal((await send('/api/google/gmail')).data[0].title, 'Demo mail');
+  assert.equal((await send('/api/google/youtube')).status, 409);
+  grant += ' ' + youtube;
+  const channelGrant = new URL((await send('/api/google/connect', { scope: 'youtube' })).data.url);
+  assert.equal(channelGrant.searchParams.get('scope'), youtube);
+  await send('/api/google/callback?state=' + channelGrant.searchParams.get('state') + '&code=code');
+  assert.equal((await send('/api/google/youtube')).data[0].url, 'https://www.youtube.com/channel/UCdemo');
   assert.ok(!tower.store.get('google').includes(refresh));
   await send('/api/google/disconnect', {});
   assert.equal((await send('/api/google/calendar')).status, 409);
