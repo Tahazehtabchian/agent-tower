@@ -128,6 +128,10 @@ export function createTower(config = process.env) {
     if (path === '/api/credentials' && method === 'POST') {
       const input = await body(req);
       if (!verifyPin(clean(input.pin, 32), store.get('pin'))) throw new Problem(401, 'invalid_pin');
+      if (input.service === 'agent-link') {
+        connectors.configureAgentLink(clean(input.agentUrl, 500));
+        return json(res, {});
+      }
       const enable = input.enabled === 'yes';
       const remove = input.intent === 'remove';
       if (input.service === 'business') connectors.configureBusiness(clean(input.token, 1000), clean(input.trigger, 150),

@@ -5,6 +5,25 @@ import { applyPreferences, e, empty, external, lang, link, page, preference, t }
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const notice = document.querySelector<HTMLDivElement>('#notice')!;
+const preview = document.documentElement.dataset.preview === 'true';
+const previewState: State = {
+  projects: [{
+    id: 'demo-bookshop', title: 'کتاب‌فروشی نمونه · Demo bookshop', platform: 'instagram', format: 'reel', stage: 1,
+    revision: 1, sections: ['ریلز معرفی یک کتاب‌فروشی خیالی. · Introduce a fictional bookshop.', '', '', '', '', ''],
+    approved: false, video: false, folder: 'نمونه · Demo'
+  }, {
+    id: 'demo-studio', title: 'مصاحبه نمونه · Demo interview', platform: 'youtube', format: 'long', stage: 0,
+    revision: 0, sections: ['', '', '', '', '', ''], approved: false, video: false, folder: 'نمونه · Demo'
+  }, {
+    id: 'demo-meeting', title: 'جلسه نمونه · Demo meeting', platform: 'work', format: 'case', stage: 0,
+    revision: 0, sections: ['', '', '', '', '', ''], approved: false, video: false, folder: 'نمونه · Demo'
+  }],
+  sources: [], runs: [],
+  connections: {
+    business: false, businessRuns: false, businessError: '', agentUrl: 'https://chatgpt.com/',
+    platform: false, platformRuns: false, googleSetup: false, calendar: false, gmail: false, video: false, apiOptions: false
+  }
+};
 let session: Session = { allowed: false, setup: false, setupToken: false };
 let state: State | undefined;
 let timer = 0;
@@ -41,6 +60,7 @@ function fail(error: unknown) {
     (code && /^[a-z_]+$/.test(code) ? ' (' + code + ')' : ''), true);
 }
 async function request<T>(path: string, payload?: unknown, method = 'POST'): Promise<T> {
+  if (preview) throw new Error('preview_only');
   const response = await fetch(path, payload === undefined ? {} : {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   });
@@ -112,7 +132,11 @@ function render(restoreFocus?: string) {
   else {
     const [key, id, scope, selected] = route();
     const section = key === 'role' ? scope : key === 'project' ? 'cases' : key === 'run' ? 'queue' : key;
-    app.innerHTML = layout(section, content(key, id, scope, selected));
+    app.innerHTML = layout(section, content(key, id, scope, selected), preview);
+    if (preview) {
+      for (const control of app.querySelectorAll<HTMLInputElement | HTMLButtonElement>('form input, form textarea, form select, form button, [data-action="logout"]'))
+        control.disabled = true;
+    }
   }
   if (restoreFocus) Array.from(app.querySelectorAll<HTMLButtonElement>('button[data-action="' + restoreFocus + '"]'))
     .find(element => element.getClientRects().length)?.focus();
@@ -196,6 +220,7 @@ async function submit(form: HTMLFormElement, submitter: HTMLElement | null) {
 }
 app.addEventListener('submit', event => {
   event.preventDefault();
+  if (preview) return;
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || form.dataset.busy === 'true') return;
   form.dataset.busy = 'true';
@@ -252,7 +277,7 @@ async function handle(name: string, value: string, target: HTMLButtonElement) {
     target.setAttribute('aria-expanded', String(open));
     return;
   }
-  if (!state) return;
+  if (preview || !state) return;
   if (name === 'logout') {
     await request('/api/logout', {});
     state = undefined;
@@ -320,6 +345,12 @@ window.addEventListener('hashchange', () => {
 });
 applyPreferences();
 void (async () => {
+  if (preview) {
+    session.allowed = true;
+    state = previewState;
+    render();
+    return;
+  }
   session = await request('/api/session');
   if (session.allowed) await load();
   render();

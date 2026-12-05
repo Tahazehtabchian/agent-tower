@@ -45,6 +45,12 @@ export class Connectors {
   private platformModel() { return this.store.get('platform_model') || this.config.TOWER_OPENAI_MODEL; }
   private businessToken() { return this.readSecret('business_token') || this.config.TOWER_BUSINESS_TOKEN; }
   businessTrigger() { return this.store.get('business_trigger') || this.config.TOWER_BUSINESS_TRIGGER_ID || ''; }
+  configureAgentLink(value: string) {
+    const link = chatgptLink(value, '/');
+    if (value && !link) throw new Problem(400, 'invalid_agent_url');
+    if (link) this.store.set('business_agent_url', link);
+    else this.store.forget('business_agent_url');
+  }
   configureBusiness(tokenValue: string, trigger: string, agentUrl: string, enable: boolean, remove: boolean) {
     if (remove) {
       this.store.forget('business_token');
@@ -90,7 +96,8 @@ export class Connectors {
       businessError, agentUrl: this.store.get('business_agent_url') || chatgptLink(this.config.TOWER_CHATGPT_AGENT_URL, '/') || 'https://chatgpt.com/',
       platform, platformRuns: platform && platformEnabled === 'true',
       googleSetup: Boolean(this.config.GOOGLE_CLIENT_ID && this.config.GOOGLE_CLIENT_SECRET),
-      calendar: google.scopes.includes(calendarScope), gmail: google.scopes.includes(gmailScope), video
+      calendar: google.scopes.includes(calendarScope), gmail: google.scopes.includes(gmailScope), video,
+      apiOptions: this.config.TOWER_SHOW_API_SETTINGS === 'true' || business || platform
     };
   }
   private businessUrl(run: Run) {

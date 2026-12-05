@@ -25,16 +25,23 @@ const navigation: [Bilingual, NavItem[]][] = [
 ];
 const brand = () => '<a class="brand" href="#home"><span class="brand-mark">' + icon('tower') + '</span><strong>' +
   t('برج ایجنت‌ها','Agent Tower') + '</strong></a>';
-export function layout(route: string, content: string) {
+export function layout(route: string, content: string, preview = false) {
   const nav = navigation.map(([title, items]) => '<div class="nav-group">' + (l(title) ? '<p>' + l(title) + '</p>' : '') +
     items.map(([id, label, symbol]) => '<a class="nav-item" href="#' + id + '"' + (route === id ? ' aria-current="page"' : '') + '>' +
       icon(symbol) + '<span>' + l(label) + '</span></a>').join('') + '</div>').join('');
   return '<a class="skip" href="#content">' + t('رفتن به محتوا','Skip to content') + '</a><div class="shell"><aside class="sidebar">' +
     '<div class="brand-row">' + brand() + tools() + '</div><nav aria-label="' + t('منوی اصلی','Main navigation') + '">' + nav +
-    '</nav><div class="sidebar-foot">' + icon('lock') + t('فضای خصوصی مالک','Private owner workspace') +
+    '</nav><div class="sidebar-foot">' + icon('lock') + (preview ? t('پیش‌نمایش عمومی','Public preview') : t('فضای خصوصی مالک','Private owner workspace')) +
     '</div></aside><div class="workspace' + (route === 'instagram' ? ' map-workspace' : '') + '"><div class="topbar"><button type="button" class="nav-toggle" data-action="menu" aria-expanded="false">' +
-    icon('queue') + t('منو','Menu') + '</button><span><i aria-hidden="true"></i>' + t('فضای خصوصی','Private workspace') +
-    '</span><div>' + tools() + '</div></div><main tabindex="-1" id="content">' + content + '</main></div></div>';
+    icon('queue') + t('منو','Menu') + '</button><span><i aria-hidden="true"></i>' +
+    (preview ? t('پیش‌نمایش عمومی','Public preview') : t('فضای خصوصی','Private workspace')) +
+    '</span><div>' + tools() + '</div></div><main tabindex="-1" id="content">' +
+    (preview ? '<div class="preview-note">' + icon('lock') + '<span>' +
+      t('پیش‌نمایش عمومی · داده‌ها نمونه‌اند. ثبت اطلاعات و اتصال حساب در نسخهٔ نصب‌شده انجام می‌شود.',
+        'Public preview · Sample data. Saving and account connection are available in the installed app.') +
+      '</span><div class="actions">' + link('admin', t('نمای پنل مالک','Owner panel preview')) +
+      external('https://github.com/Tahazehtabchian/taha-agent-tower-public', t('راهنمای نصب','Install guide')) +
+      '</div></div>' : '') + content + '</main></div></div>';
 }
 export function login(session: Session) {
   return '<div class="gate"><section class="gate-card">' + brand() + tools() + '<span class="gate-lock">' + icon('lock') + '</span><h1>' +
@@ -256,17 +263,24 @@ export function connections(state: State, googleError = false) {
   const c = state.connections;
   return page(t('اتصال‌ها','Connections')) + (googleError ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
     '<div class="knowledge-grid">' + panel('ChatGPT Business', '<p>' +
+    t('دستور نقش را آماده کنید و با حساب خودتان در فضای کاری Business اجرا کنید. نتیجه را از گفت‌وگو به همان پرونده برگردانید.',
+      'Prepare the role prompt, run it in your Business workspace with your own account, then bring the result back to its case.') +
+    '</p><div class="actions">' + external(c.agentUrl, t('بازکردن ChatGPT','Open ChatGPT')) +
+    link('admin', t('ثبت پیوند ایجنت خصوصی','Set private agent link')) + '</div>') +
+    panel(t('استفادهٔ مستقیم از پلن ChatGPT','Direct ChatGPT plan usage'), '<p>' +
+      t('این برج هنوز مجوز استفادهٔ مستقیم از پلن Business را ندارد. اجرای دستور داخل ChatGPT با حساب خودتان آماده است.',
+        'This tower is awaiting approval for direct Business plan usage. You can run prepared prompts inside ChatGPT with your own account.') +
+      '</p>' + external('https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites',
+        t('دسترسی طرح در برنامه‌ها','Plan access in other apps'))) +
+    (c.apiOptions ? panel('Workspace Agent API', '<p>' +
     (c.businessError ? '<code>' + e(c.businessError) + '</code>' : c.businessRuns
       ? t('آمادهٔ ارسال با تأیید مالک؛ اجرای موفق هنوز باید بررسی شود.', 'Dispatch enabled with owner confirmation. Live completion requires verification.')
       : t('اجرای API محدود است. مسیر دستی فعال است.', 'API dispatch is limited. Manual mode is available.')) + '</p><div class="actions">' +
     external(c.agentUrl, t('بازکردن ChatGPT','Open ChatGPT')) + external('https://developers.openai.com/workspace-agents/trigger-runs',
     t('مستند اجرای Agent','Agent API documentation')) + link('admin', t('تنظیم Agent خصوصی','Configure private agent')) + '</div>') +
-    panel('Sign in with ChatGPT', '<p>' + t('ورود ChatGPT به ثبت رسمی برنامه نیاز دارد. ورود مالک با رمز عددی فعال است.',
-      'ChatGPT sign-in requires official app registration. Owner PIN sign-in is available.') + '</p>' +
-      external('https://developers.openai.com/siwc/quickstart', t('راهنمای رسمی','Official guide'))) +
     panel('OpenAI Platform API', '<p>' + (c.platformRuns ? t('ارسال با کلید Platform و تأیید مالک فعال است.', 'Platform key dispatch is available with owner confirmation.') :
       t('در حالت غیرفعال. مدیریت کلید و مدل در پنل مالک است.', 'Disabled. Manage the key and model in the owner panel.')) + '</p>' +
-      link('admin', t('مدیریت اتصال','Manage connection'))) +
+      link('admin', t('مدیریت اتصال','Manage connection'))) : '') +
     panel(t('گوگل · دات','Google · Dot'), oauthButton('calendar', 'Google Calendar / Meet', c.calendar, c.googleSetup) +
       oauthButton('gmail', 'Gmail', c.gmail, c.googleSetup) + (c.googleSetup ? '' : '<p>' + t('به شناسهٔ OAuth محیط سرور نیاز است.', 'Server OAuth credentials are required.') + '</p>') +
       ((c.calendar || c.gmail) ? '<div class="actions">' + action('google-disconnect', t('لغو مجوز گوگل','Revoke Google access')) +
@@ -293,6 +307,15 @@ export function admin(state: State) {
     panel(t('مدیریت داده و نشست','Data and session'), '<p>' + number(state.projects.length) + ' ' + t('پرونده','cases') + ' · ' +
     number(state.sources.length) + ' ' + t('منبع','sources') + '</p><div class="actions">' + link('knowledge', t('مدیریت منابع','Manage sources')) +
     link('connections', t('مدیریت اتصال‌ها','Manage connections')) + action('logout', t('خروج','Sign out')) + '</div>') + '</div>' +
+    '<form class="panel form" data-form="credentials"><input type="hidden" name="service" value="agent-link"><h2>' +
+    t('پیوند ایجنت خصوصی در ChatGPT','Private ChatGPT agent link') + '</h2><p>' +
+    t('برج با این پیوند ChatGPT را باز می‌کند و ورود را خودِ ChatGPT انجام می‌دهد.',
+      'The tower opens your agent link and ChatGPT handles your sign-in.') + '</p>' +
+    field('agentUrl', t('پیوند رسمی ایجنت','Official agent link'), state.connections.agentUrl === 'https://chatgpt.com/' ? '' : state.connections.agentUrl,
+      'type="url" maxlength="500"') +
+    field('pin', t('رمز فعلی برج','Current tower PIN'), '', 'type="password" autocomplete="current-password" inputmode="numeric" required') +
+    button(t('ذخیرهٔ پیوند','Save link'), true) + '</form>' +
+    (state.connections.apiOptions ?
     '<form class="panel form" data-form="credentials"><h2>OpenAI Platform API</h2><p>' +
     t('Platform صورتحساب جداگانه دارد. ارسال پیش‌فرض خاموش است.', 'Platform has separate billing. Dispatch is off by default.') + '</p>' +
     field('key', t('کلید API جدید','New API key'), '', 'type="password" autocomplete="off" maxlength="550"') +
@@ -312,5 +335,5 @@ export function admin(state: State) {
     '<label class="checkbox"><input type="checkbox" name="enabled" value="yes"' + (state.connections.businessRuns ? ' checked' : '') + '>' +
     t('فعال‌کردن ارسال با تأیید دستی هر درخواست','Enable dispatch with manual confirmation for each request') + '</label>' +
     '<div class="actions"><button class="primary" name="intent" value="save">' + t('ذخیرهٔ اتصال','Save connection') + '</button>' +
-    '<button name="intent" value="remove">' + t('حذف تنظیمات ذخیره‌شده و غیرفعال‌کردن','Remove saved settings and disable') + '</button></div></form>';
+    '<button name="intent" value="remove">' + t('حذف تنظیمات ذخیره‌شده و غیرفعال‌کردن','Remove saved settings and disable') + '</button></div></form>' : '');
 }

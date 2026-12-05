@@ -195,6 +195,21 @@ test('Platform credentials are encrypted, redacted, owner-gated, and disabled by
   assert.ok(!JSON.stringify(status).includes(syntheticKey));
   assert.ok(!tower.store.get('platform_key').includes(syntheticKey));
 });
+test('the owner can set a manual ChatGPT link while API options remain off', async t => {
+  const { send } = await boot(t);
+  await send('/api/session', { pin: demoPin });
+  const base = { service: 'agent-link', pin: demoPin };
+  assert.equal((await send('/api/credentials', { ...base, agentUrl: 'https://example.invalid/' })).status, 400);
+  assert.equal((await send('/api/credentials', {
+    ...base, pin: '12345678', agentUrl: 'https://chatgpt.com/g/example'
+  })).status, 401);
+  assert.equal((await send('/api/credentials', { ...base, agentUrl: 'https://chatgpt.com/g/example' })).status, 200);
+  const { connections } = (await send('/api/state')).data;
+  assert.equal(connections.agentUrl, 'https://chatgpt.com/g/example');
+  assert.equal(connections.apiOptions, false);
+  assert.equal(connections.businessRuns, false);
+  assert.equal(connections.platformRuns, false);
+});
 test('Google OAuth verifies state and only reads authorized Calendar and Gmail data', async t => {
   const calendar = 'https://www.googleapis.com/auth/calendar.events.readonly';
   const gmail = 'https://www.googleapis.com/auth/gmail.readonly';

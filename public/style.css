@@ -96,6 +96,10 @@ main{padding:clamp(.9rem,2.8vw,2.5rem);max-width:1420px;margin:.65rem .5rem 0;ou
 .panel p{margin-block:.35rem .65rem}
 .panel .actions,.panel .button{margin-block-start:.35rem}
 .dashboard-bottom .panel,.knowledge-grid .panel{margin-block-end:0}
+.preview-note{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block-end:.85rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--cream);font-size:.8rem}
+.preview-note>.actions{margin-inline-start:auto}
+.map-workspace .preview-note{border-color:var(--outer-line)}
+form :disabled{opacity:.55;cursor:not-allowed}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
 .stats div{display:grid;background:var(--soft);border-radius:.5rem;padding:.4rem .55rem;line-height:1.5}
 .stats strong{font-size:1.25rem;color:var(--walnut)}

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "build:preview": "npm run build && node scripts/build-preview.mjs",
     "start": "node --env-file-if-exists=.env dist/server/main.js",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs"

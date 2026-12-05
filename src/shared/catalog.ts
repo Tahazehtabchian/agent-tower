@@ -146,4 +146,5 @@ export interface Run {
 export interface ConnectionState {
   business: boolean; businessRuns: boolean; businessError: string; agentUrl: string;
   platform: boolean; platformRuns: boolean; googleSetup: boolean; calendar: boolean; gmail: boolean; video: boolean;
+  apiOptions: boolean;
 }

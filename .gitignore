@@ -1,5 +1,7 @@
 node_modules/
 dist/
+preview-dist/
+.vercel/
 .env*
 !.env.example
 data/
