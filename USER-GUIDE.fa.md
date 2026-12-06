@@ -1,6 +1,6 @@
 # راهنمای کار با برج ایجنت‌ها
 
-[آموزش فارسی برج و حساب شخصی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-fa.mp4) · [آموزش فارسی مصرف اعتبار](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-fa.mp4) · [English guide](#english) · [راهنمای نصب](README.md#نصب-و-اجرا)
+[آموزش فارسی برج و حساب شخصی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.5/agent-tower-tutorial-fa-creator.mp4) · [آموزش فارسی حساب شخصی و سهمیه](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.5/agent-tower-credits-fa-creator.mp4) · [English guide](#english) · [راهنمای نصب](README.md#نصب-و-اجرا) · [راهنمای به‌روزرسانی](README.md#به‌روزرسانی-برج)
 
 ## شروع سریع
 

@@ -2,8 +2,8 @@
 
 | آموزش با نریشن | فارسی | English |
 | --- | --- | --- |
-| کار با برج و حساب شخصی | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-fa.mp4) | [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-en.mp4) |
-| سهمیه، اعتبار و صورتحساب | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-fa.mp4) | [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-en.mp4) |
+| کار با برج و حساب شخصی | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.5/agent-tower-tutorial-fa-creator.mp4) | [English walkthrough](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-tutorial-en.mp4) |
+| استفاده با حساب خودت و سهمیه | [ویدیوی فارسی](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.5/agent-tower-credits-fa-creator.mp4) | [English credits guide](https://github.com/Tahazehtabchian/agent-tower/releases/download/v1.0.4/agent-tower-credits-en.mp4) |
 
 برج ایجنت‌ها یک فضای خصوصی برای پیش‌بردن پرونده‌های مشتری و تولید محتواست. می‌توانی کار را به نقش‌های تحقیق، نویسندگی، طراحی یا بازبینی بسپاری، راهنمای برند را به دستور هر نقش اضافه کنی و پس از تأیید، بستهٔ تولید بگیری. رابط فارسی و انگلیسی، تم روشن و تیره و پنل مالک با رمز عددی دارد.
 
@@ -81,9 +81,9 @@
 
 ## به‌روزرسانی برج
 
-برج هنگام بازشدن، آخرین انتشار عمومی گیت‌هاب را بررسی می‌کند. اگر نسخهٔ جدیدتری منتشر شده باشد، نشان **به‌روزرسانی موجود است** در نوار بالا ظاهر می‌شود. نشان را باز کن تا توضیح نسخه را در گیت‌هاب ببینی یا دستور به‌روزرسانی را کپی کنی. در دموی عمومی، گزینهٔ **تازه‌کردن پیش‌نمایش** نسخهٔ مستقرشده را دوباره بار می‌کند.
+برج با هر بار بازشدن، آخرین انتشار عمومی گیت‌هاب را بررسی می‌کند. اگر نسخهٔ جدیدتری پیدا کند، نشان **به‌روزرسانی موجود است** در نوار بالا ظاهر می‌شود. روی نشان بزن. در دموی عمومی، **تازه‌کردن پیش‌نمایش** آخرین نسخه‌ای را که روی سایت مستقر شده بار می‌کند. در نسخهٔ نصب‌شده، **کپی دستور** را برای سیستم‌عامل خودت بزن و دستور را در ترمینال اجرا کن.
 
-برای نصب محلی، اول در ترمینالِ سرور **Ctrl+C** بزن. در همان پوشه‌ای که با Git نصب کردی، یکی از بلوک‌های زیر را کامل اجرا کن. دستورها شاخهٔ `main` را به‌روز می‌کنند، برج را می‌سازند و دوباره اجرا می‌کنند. پوشهٔ `data/` و فایل `.env` در نصب فعلی باقی می‌مانند. اگر کد را ویرایش کرده‌ای، ابتدا تغییرها را در شاخه‌ای جدا ذخیره کن. [آخرین انتشار گیت‌هاب](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
+اگر اعلان را ندیدی، می‌توانی هفته‌ای یا ماهی یک‌بار همین دستورها را دستی اجرا کنی. اول در پنجره‌ای که سرور برج اجراست **Ctrl+C** بزن. اگر طبق راهنمای نصب پیش رفته‌ای، مسیر پیش‌فرض ویندوز `$env:LOCALAPPDATA\AgentTower` و مسیر مک `$HOME/Library/Application Support/AgentTower` است. در همان پوشه‌ای که برج را با Git نصب کردی، یکی از بلوک‌های زیر را کامل اجرا کن. دستورها شاخهٔ `main` را به‌روز می‌کنند، برج را می‌سازند و دوباره باز می‌کنند. پوشهٔ `data/` و فایل `.env` در نصب فعلی باقی می‌مانند. اگر کد را ویرایش کرده‌ای، ابتدا تغییرها را در شاخه‌ای جدا ذخیره کن. [آخرین انتشار گیت‌هاب](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
 
 ### Windows / macOS · PowerShell
 
@@ -290,9 +290,9 @@ Each installation keeps its private data in its own `data/` directory. For a pri
 
 ### Update Agent Tower
 
-Agent Tower checks the latest public GitHub release when it opens. If a newer version is available, the top bar displays an **Update available** badge. Open it for release notes and copyable commands. For the public demo, select **Reload preview** to load the deployed version.
+Agent Tower checks the latest public GitHub release each time it opens. If it finds a newer version, the top bar displays an **Update available** badge. Open it and select **Reload preview** in the public demo to load the latest deployed version. For a local installation, select **Copy command** for your operating system and run the command in your terminal.
 
-For a local installation, stop the running server with **Ctrl+C** and run one block below from the same Git installation folder. The commands update the `main` branch, rebuild the app, and start it again. Your `data/` folder and `.env` stay in place. Save tracked code changes on a separate branch before updating. [Latest GitHub release](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
+If you miss the badge, you can run the same commands manually once a week or once a month. Stop the running server with **Ctrl+C**. If you followed the installation guide, the default folder is `$env:LOCALAPPDATA\AgentTower` on Windows or `$HOME/Library/Application Support/AgentTower` on macOS. Run one block below from your existing Git installation folder. The commands update the `main` branch, rebuild the app, and open it again. Your `data/` folder and `.env` stay in place. Save tracked code changes on a separate branch before updating. [Latest GitHub release](https://github.com/Tahazehtabchian/agent-tower/releases/latest)
 
 #### Windows / macOS · PowerShell
 
