@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import type { ConnectionState, Run, Status } from '../shared/catalog.js';
 import { hash, Store, token } from './database.js';
 import { Problem } from './workflow.js';
+import { ChatGPT } from './chatgpt.js';
 
 const calendarScope = 'https://www.googleapis.com/auth/calendar.events.readonly';
 const gmailScope = 'https://www.googleapis.com/auth/gmail.readonly';
@@ -25,7 +26,12 @@ async function provider(url: string, init: RequestInit = {}) {
   } catch { throw new Problem(502, 'service_unreachable'); }
 }
 export class Connectors {
-  constructor(readonly config: NodeJS.ProcessEnv, readonly store: Store, readonly origin: string, readonly key: Buffer) {}
+  readonly chatgpt: ChatGPT;
+  constructor(readonly config: NodeJS.ProcessEnv, readonly store: Store, readonly origin: string, readonly key: Buffer) {
+    const local = new URL(origin).hostname === '127.0.0.1' && new URL(origin).protocol === 'http:' &&
+      (!config.TOWER_HOST || config.TOWER_HOST === '127.0.0.1' || config.TOWER_HOST === 'localhost');
+    this.chatgpt = new ChatGPT(store, origin, local, name => this.readSecret(name), (name, value) => this.saveSecret(name, value));
+  }
   private readSecret(name: string): string {
     const value = this.store.get(name);
     if (!value) return '';
@@ -99,7 +105,7 @@ export class Connectors {
       googleSetup: Boolean(this.config.GOOGLE_CLIENT_ID && this.config.GOOGLE_CLIENT_SECRET),
       calendar: google.scopes.includes(calendarScope), gmail: google.scopes.includes(gmailScope), video,
       apiOptions: this.config.TOWER_SHOW_API_SETTINGS === 'true' || business || platform,
-      youtube: google.scopes.includes(youtubeScope)
+      youtube: google.scopes.includes(youtubeScope), chatgpt: this.chatgpt.enabled ? this.chatgpt.state() : undefined
     };
   }
   private businessUrl(run: Run) {
@@ -117,6 +123,11 @@ export class Connectors {
     return safe;
   }
   async dispatch(run: Run) {
+    if (run.mode === 'chatgpt') {
+      run.result = await this.chatgpt.run(run.target || '', run.prompt);
+      run.status = 'succeeded';
+      return;
+    }
     if (run.mode === 'business') {
       const { response, payload } = await provider(this.businessUrl(run) + '/trigger', {
         method: 'POST', headers: { ...this.businessHeaders(), 'Content-Type': 'application/json', 'Idempotency-Key': run.id },

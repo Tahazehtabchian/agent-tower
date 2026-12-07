@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { setTimeout } from 'node:timers/promises';
 import { test } from 'node:test';
 import { createTower } from '../dist/server/main.js';
@@ -33,6 +34,7 @@ async function boot(t, config = {}) {
   const send = async (path, payload, options = {}) => {
     const response = await clientFetch(origin + path, {
       method: options.method || (payload === undefined ? 'GET' : 'POST'),
+      redirect: options.redirect || 'follow',
       headers: {
         Origin: options.origin || origin,
         ...(options.anonymous ? {} : { Cookie: cookie }),
@@ -46,6 +48,71 @@ async function boot(t, config = {}) {
   };
   return { send, tower, directory, cookie: () => cookie };
 }
+
+test('local ChatGPT consent is bound to the owner and streams a confirmed run', async t => {
+  const { send, tower } = await boot(t);
+  const client = 'oaiapp_test';
+  const { publicKey, privateKey } = await generateKeyPair('RS256');
+  const key = { ...await exportJWK(publicKey), kid: 'tower-test', alg: 'RS256', use: 'sig' };
+  const auth = 'https://auth.openai.com';
+  let signIn;
+  let sent = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const href = String(url);
+    if (href === auth + '/.well-known/jwks.json') return Response.json({ keys: [key] });
+    if (href === auth + '/api/accounts/oauth/token') {
+      assert.equal(options.body.get('client_id'), client);
+      assert.equal(options.body.get('redirect_uri'), signIn.searchParams.get('redirect_uri'));
+      const jwt = await new SignJWT({ email: 'owner@example.invalid', nonce: signIn.searchParams.get('nonce') })
+        .setProtectedHeader({ alg: 'RS256', kid: key.kid }).setSubject('test-owner').setIssuer(auth)
+        .setAudience(client).setIssuedAt().setExpirationTime('5m').sign(privateKey);
+      return Response.json({ id_token: jwt, access_token: 'synthetic-access', refresh_token: 'synthetic-refresh',
+        expires_in: 3600, token_type: 'Bearer', scope: signIn.searchParams.get('scope') });
+    }
+    if (href === 'https://api.openai.com/v1/models') return Response.json({ models: [
+      { slug: 'example-model', display_name: 'Example model', visibility: 'list' },
+      { slug: 'hidden', visibility: 'hidden' }
+    ] });
+    if (href === 'https://api.openai.com/v1/responses') {
+      sent++;
+      assert.equal(options.headers.Authorization, 'Bearer synthetic-access');
+      const { store, stream, model, input } = JSON.parse(options.body);
+      assert.equal(store, false);
+      assert.equal(stream, true);
+      assert.equal(model, 'example-model');
+      assert.match(input[0].content, /Synthetic/);
+      return new Response('data: {"type":"response.output_text.delta","delta":"Synthetic output"}\n\ndata: {"type":"response.completed"}\n\n');
+    }
+    throw new Error('Unexpected request: ' + href);
+  });
+  assert.equal((await send('/api/chatgpt/connect', {})).status, 401);
+  await send('/api/session', { pin: demoPin });
+  signIn = new URL((await send('/api/chatgpt/connect', {})).data.url);
+  assert.equal(signIn.origin, auth);
+  assert.equal(signIn.searchParams.get('client_id'), 'dynamic_agent_client');
+  assert.match(signIn.searchParams.get('ext_agent_host_id'), /^urn:uuid:/);
+  const state = signIn.searchParams.get('state');
+  const callback = '/auth/callback?code=demo&client_id=' + client + '&state=';
+  assert.equal((await send(callback + 'wrong', undefined, { redirect: 'manual' })).headers.get('location'), '/#connections/chatgpt_invalid_state');
+  assert.equal((await send(callback + state, undefined, { redirect: 'manual' })).headers.get('location'), '/#connections');
+  assert.equal((await send(callback + state, undefined, { redirect: 'manual' })).headers.get('location'), '/#connections/chatgpt_invalid_state');
+  assert.ok(!tower.store.get('chatgpt_accounts').includes('synthetic-access'));
+  const connection = await send('/api/state');
+  assert.equal(connection.data.connections.chatgpt.active, client);
+  assert.ok(!JSON.stringify(connection.data).includes('synthetic-access'));
+  assert.deepEqual((await send('/api/chatgpt/models')).data, [{ slug: 'example-model', name: 'Example model' }]);
+  const project = await createCase(send);
+  const role = roles[0];
+  const run = { project: project.id, role: role.id, mode: 'chatgpt', key: randomUUID(), lang: 'en',
+    fields: Object.fromEntries(role.fields.map(field => [field, 'Synthetic ' + field])) };
+  assert.equal((await send('/api/runs', run)).status, 400);
+  assert.equal((await send('/api/runs', { ...run, confirm: true })).status, 201);
+  assert.equal((await send('/api/runs', { ...run, confirm: true })).status, 200);
+  for (let i = 0; tower.store.run(run.key)?.status === 'running' && i < 25; i++) await setTimeout(20);
+  assert.equal(tower.store.run(run.key)?.result, 'Synthetic output');
+  assert.equal(tower.store.run(run.key)?.status, 'succeeded');
+  assert.equal(sent, 1);
+});
 async function createCase(send, platform = 'instagram', format = 'reel', title = 'Demo case') {
   const result = await send('/api/projects', { platform, format, title, brief: 'Synthetic brief' });
   assert.equal(result.status, 201);

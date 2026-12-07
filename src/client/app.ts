@@ -73,7 +73,12 @@ const messages: Record<string, [string, string]> = {
   file_too_large: ['حجم فایل بیش از حد مجاز است.','The file exceeds the size limit.'],
   required: ['فیلدهای الزامی را کامل کنید.','Fill in the required fields.'],
   google_authorization_failed: ['مجوز Google معتبر نیست.','Google authorization failed.'],
-  google_read_failed: ['گوگل داده را برنگرداند.','Google did not return the requested data.']
+  google_read_failed: ['گوگل داده را برنگرداند.','Google did not return the requested data.'],
+  chatgpt_reauth: ['دوباره با حساب ChatGPT وارد شوید.','Sign in to your ChatGPT account again.'],
+  chatgpt_ineligible: ['حساب یا فضای کاری انتخاب‌شده اجازهٔ اجرای این درخواست را ندارد.','The selected ChatGPT account or workspace cannot run this request.'],
+  chatgpt_limit: ['درخواست به محدودیت مصرف ChatGPT رسید.','The request reached a ChatGPT usage limit.'],
+  chatgpt_unavailable: ['سرویس ChatGPT فعلاً در دسترس نیست.','The ChatGPT service is currently unavailable.'],
+  chatgpt_revocation_unconfirmed: ['اتصال روی این دستگاه قطع شد. لغو مجوز را در تنظیمات ChatGPT بررسی کنید.','Disconnected locally. Check ChatGPT settings to confirm revocation.']
 };
 function notify(message: string, error = false) {
   clearTimeout(timer);
@@ -183,7 +188,7 @@ function content(key: string, id: string, scope: string, selected: string) {
   if (key === 'board') return board(data.projects, id ? platform(id) : '');
   if (key === 'cases') return cases(data.projects);
   if (key === 'knowledge') return knowledge(data, id);
-  if (key === 'connections') return connections(data, id === 'google-error');
+  if (key === 'connections') return connections(data, id);
   if (key === 'admin') return admin(data);
   if (key === 'dot') return dot(data);
   if (key === 'queue') return queue(data);
@@ -267,6 +272,10 @@ async function submit(form: HTMLFormElement, submitter: HTMLElement | null) {
     case 'credentials':
       await request('/api/credentials', payload);
       await refresh();
+      break;
+    case 'chatgpt-model':
+      await request('/api/chatgpt/model', { model: payload.model });
+      await refresh('connections');
       break;
     case 'result': {
       const run = state?.runs.find(item => item.id === key);
@@ -402,6 +411,20 @@ async function handle(name: string, value: string, target: HTMLButtonElement) {
   } else if (name === 'google') {
     const data = await request<{ url: string }>('/api/google/connect', { scope: value });
     location.assign(data.url);
+    return;
+  } else if (name === 'chatgpt-connect') {
+    const data = await request<{ url: string }>('/api/chatgpt/connect', { client: value });
+    location.assign(data.url);
+    return;
+  } else if (name === 'chatgpt-disconnect') {
+    const { revoked } = await request<{ revoked: boolean }>('/api/chatgpt/disconnect', { client: value });
+    if (!revoked) notify(t(...messages.chatgpt_revocation_unconfirmed), true);
+  } else if (name === 'chatgpt-models') {
+    const rows = await request<{ slug: string; name: string }[]>('/api/chatgpt/models');
+    const element = document.querySelector('#chatgpt-models');
+    if (element) element.innerHTML = rows.length ? '<form class="form" data-form="chatgpt-model"><label>' +
+      t('مدل','Model') + '<select name="model">' + rows.map(row => '<option value="' + e(row.slug) + '">' + e(row.name) + '</option>').join('') +
+      '</select></label><button>' + t('ذخیره','Save') + '</button></form>' : empty(t('مدلی پیدا نشد.','No models found.'));
     return;
   } else if (name === 'google-disconnect') {
     await request('/api/google/disconnect', {});

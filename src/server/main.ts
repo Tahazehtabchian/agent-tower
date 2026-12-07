@@ -113,6 +113,31 @@ export function createTower(config = process.env) {
       return json(res, { allowed: true });
     }
     if (!allowed) throw new Problem(401, 'sign_in');
+    if (path === '/auth/callback' && method === 'GET') {
+      let location = '/#connections';
+      try { await connectors.chatgpt.finish(session, url.searchParams); }
+      catch (error) {
+        location += '/' + (error instanceof Problem && error.code.startsWith('chatgpt_') ? error.code : 'chatgpt_failed');
+      }
+      res.writeHead(303, { Location: location });
+      return res.end();
+    }
+    if (path === '/api/chatgpt/connect' && method === 'POST') {
+      const input = await body(req);
+      return json(res, { url: connectors.chatgpt.start(session, clean(input.client, 190)) });
+    }
+    if (path === '/api/chatgpt/models' && method === 'GET') {
+      return json(res, await connectors.chatgpt.models(connectors.chatgpt.state().active));
+    }
+    if (path === '/api/chatgpt/model' && method === 'POST') {
+      const input = await body(req);
+      await connectors.chatgpt.chooseModel(connectors.chatgpt.state().active, clean(input.model, 100));
+      return json(res, {});
+    }
+    if (path === '/api/chatgpt/disconnect' && method === 'POST') {
+      const input = await body(req);
+      return json(res, await connectors.chatgpt.disconnect(clean(input.client, 190)));
+    }
     if (path === '/api/logout' && method === 'POST') {
       store.logout(session);
       issueCookie(res, '');
@@ -229,7 +254,8 @@ export function createTower(config = process.env) {
       const role = roleIndex.get(clean(input.role, 40));
       const key = requireValue(input.key, 40);
       const mode = input.mode;
-      if (!role || !identifier.test(key) || (mode !== 'draft' && mode !== 'business' && mode !== 'platform')) throw new Problem(400, 'invalid_run');
+      if (!role || !identifier.test(key) || (mode !== 'draft' && mode !== 'business' && mode !== 'platform' && mode !== 'chatgpt'))
+        throw new Problem(400, 'invalid_run');
       const previous = store.run(key);
       if (previous) {
         if (previous.project !== project.id || previous.role !== role.id || previous.mode !== mode) throw new Problem(409, 'duplicate_key');
@@ -238,13 +264,14 @@ export function createTower(config = process.env) {
       const state = connectors.state(false);
       if (mode === 'business' && !state.businessRuns) throw new Problem(409, 'business_disabled');
       if (mode === 'platform' && !state.platformRuns) throw new Problem(409, 'platform_disabled');
+      if (mode === 'chatgpt' && !state.chatgpt?.active) throw new Problem(409, 'chatgpt_reauth');
       if (mode !== 'draft' && input.confirm !== true) throw new Problem(400, 'confirmation_required');
       const { prompt, draft } = rolePrompt(role, project, object(input.fields), store.sourcesFor(project.id), chooseLanguage(input.lang));
       const earlier = store.runs(project.id).find(run => run.role === role.id && run.result);
       const run: Run = {
         id: key, project: project.id, role: role.id, mode, status: mode === 'draft' ? 'ready' : 'running',
         prompt, result: mode === 'draft' ? draft : earlier?.result || '', error: '', url: '', remote: '', created: Date.now(), saved: 0,
-        target: mode === 'business' ? connectors.businessTrigger() : undefined
+        target: mode === 'business' ? connectors.businessTrigger() : mode === 'chatgpt' ? state.chatgpt?.active : undefined
       };
       if (!store.addRun(run)) return json(res, store.run(key));
       if (mode !== 'draft') void dispatch(run);
@@ -317,7 +344,7 @@ export function createTower(config = process.env) {
     if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     try {
       const url = new URL(req.url || '/', origin);
-      if (url.pathname.startsWith('/api/')) { await api(req, res, url); return; }
+      if (url.pathname.startsWith('/api/') || url.pathname === '/auth/callback') { await api(req, res, url); return; }
       if (req.method !== 'GET') throw new Problem(405, 'method_not_allowed');
       const path = url.pathname;
       const isProgram = programs.has(path);

@@ -215,6 +215,7 @@ export function roleView(state: State, role: Role, scope: string, projectId: str
   const heading = page(l(role.title), l(role.output), projects.length ? '' : link('new/' + (scope || 'work'), t('ایجاد پرونده','Create case'), true));
   if (!projects.length) return heading + empty(t('برای ثبت خروجی، ابتدا یک پرونده بسازید.', 'Create a case before recording a result.'));
   const providerOptions: [string,string][] = [['draft', t('پیش‌نویس محلی و دستور ChatGPT','Local draft and ChatGPT prompt')]];
+  if (state.connections.chatgpt?.active) providerOptions.push(['chatgpt', t('اجرا با پلن ChatGPT خودم','Run with my ChatGPT plan')]);
   if (state.connections.businessRuns) providerOptions.push(['business', 'Workspace Agent API']);
   if (state.connections.platformRuns) providerOptions.push(['platform', 'OpenAI Platform API']);
   return heading + '<form class="panel form" data-form="run" data-id="' + role.id + '" data-scope="' + e(scope) + '">' +
@@ -226,7 +227,7 @@ export function roleView(state: State, role: Role, scope: string, projectId: str
       history.map(item => runCard(item, state)).join('') || empty(t('در انتظار نخستین درخواست','Awaiting first request')));
 }
 const modeLabel = (mode: Run['mode']) => mode === 'draft' ? t('پیش‌نویس محلی','Local draft') :
-  mode === 'platform' ? 'OpenAI Platform' : 'Workspace Agent';
+  mode === 'platform' ? 'OpenAI Platform' : mode === 'chatgpt' ? 'ChatGPT' : 'Workspace Agent';
 const runRole = (run: Run) => allRoles.find(role => role.id === run.role) || allRoles.at(-1)!;
 export function runCard(run: Run, state: State) {
   const project = state.projects.find(p => p.id === run.project);
@@ -268,22 +269,37 @@ const oauthButton = (scope: string, title: string, ready: boolean, setup: boolea
   '<div class="connection-line"><strong>' + title + '</strong><span class="status ' + (ready ? 'succeeded' : 'ready') + '">' +
   (ready ? t('مجوز ثبت شده','Authorized') : t('قطع','Disconnected')) + '</span>' +
   (setup && !ready ? action('google', t('اتصال فقط‌خواندنی','Authorize read-only access'), scope) : '') + '</div>';
-export function connections(state: State, googleError = false) {
+export function connections(state: State, authorization = '') {
   const c = state.connections;
+  const localChatGPT = c.chatgpt;
+  const active = localChatGPT?.accounts.find(account => account.client === localChatGPT.active);
+  const chatgptPanel = localChatGPT ?
+    '<p>' + t('در صفحهٔ رسمی OpenAI حساب و فضای کاری‌ات را انتخاب کن و اجازهٔ استفاده از پلن را بده.',
+      'Choose your account and workspace on the official OpenAI page and allow ChatGPT plan usage.') + '</p>' +
+    (authorization.startsWith('chatgpt_') ? '<p class="error">' +
+      (authorization === 'chatgpt_denied' ? t('اجازهٔ استفاده از پلن ثبت نشد.','ChatGPT plan permission was not granted.') :
+        t('اتصال کامل نشد. دوباره صفحهٔ ورود را باز کن.','The connection did not complete. Open sign-in again.')) + '</p>' : '') +
+    '<button type="button" data-action="chatgpt-connect" data-oai-siwc-button>Continue with ChatGPT</button>' +
+    localChatGPT.accounts.map((account, i) => '<div class="connection-line"><strong>' +
+      e(account.email || 'ChatGPT') + ' · ' + (i + 1) + '</strong>' +
+      (account.client === localChatGPT.active ? '<span class="status succeeded">' + t('فعال','Active') + '</span>' :
+        action('chatgpt-connect', t('ورود با این حساب','Sign in with this account'), account.client)) +
+      (account.connected ? action('chatgpt-disconnect', t('قطع اتصال','Disconnect'), account.client) : '') + '</div>').join('') +
+    (active ? '<p>' + t('مدل فعلی: ','Current model: ') + e(active.model || t('پیش‌فرض حساب','Account default')) + '</p>' +
+      action('chatgpt-models', t('انتخاب مدل','Choose model')) + '<div id="chatgpt-models"></div>' : '') +
+    external('https://chatgpt.com/settings/usage', t('سهمیه و مصرف','Usage and limits')) :
+    '<p>' + t('اتصال رسمیِ حساب از نسخهٔ محلی برج در دسترس است.','Official account connection is available from the local Agent Tower installation.') + '</p>' +
+    external('https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites', t('دسترسی طرح در برنامه‌ها','Plan access in other apps'));
   return page(t('اتصال حساب‌های خودتان','Connect your own accounts'),
     t('مجوزها و کلیدهای اختیاری را خودتان برای نصب خودتان تنظیم می‌کنید. پیش‌نویس محلی با سهمیهٔ آنلاین اجرا نمی‌شود.',
       'Set up permissions and optional keys for your own installation. Local drafts do not use an online quota.')) +
-    (googleError ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
+    (authorization === 'google-error' ? '<p class="error">' + t('مجوز Google ثبت نشد.', 'Google authorization did not complete.') + '</p>' : '') +
     '<div class="knowledge-grid">' + panel(t('اجرای دستی با حساب خودتان','Manual use with your own account'), '<p>' +
     t('دستور نقش را کپی کنید، در ChatGPT، Claude یا Gemini با حساب خودتان وارد شوید و نتیجه را به پرونده برگردانید. مصرف تابع حساب و سرویس انتخابی است.',
       'Copy the role prompt, sign in to ChatGPT, Claude, or Gemini with your own account, then paste the reply into the case. Usage follows the account and service you choose.') +
     '</p><div class="actions">' + browserAssistantLinks(c.agentUrl) +
     link('admin', t('ثبت پیوند ایجنت خصوصی','Set private agent link')) + '</div>') +
-    panel(t('استفادهٔ مستقیم از پلن ChatGPT','Direct ChatGPT plan usage'), '<p>' +
-      t('این برج هنوز مجوز استفادهٔ مستقیم از پلن Business را ندارد. اجرای دستور داخل ChatGPT با حساب خودتان آماده است.',
-        'This tower is awaiting approval for direct Business plan usage. You can run prepared prompts inside ChatGPT with your own account.') +
-      '</p>' + external('https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites',
-        t('دسترسی طرح در برنامه‌ها','Plan access in other apps'))) +
+    panel(t('استفادهٔ مستقیم از پلن ChatGPT','Direct ChatGPT plan usage'), chatgptPanel) +
     (c.apiOptions ? panel('Workspace Agent API', '<p>' +
     (c.businessError ? '<code>' + e(c.businessError) + '</code>' : c.businessRuns
       ? t('آمادهٔ ارسال با تأیید مالک؛ اجرای موفق هنوز باید بررسی شود.', 'Dispatch enabled with owner confirmation. Live completion requires verification.')

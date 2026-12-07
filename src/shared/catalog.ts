@@ -139,7 +139,7 @@ export interface Source {
   origin: string; version: number; approved: boolean; audience: string;
 }
 export interface Run {
-  id: string; project: string; role: string; mode: 'draft' | 'business' | 'platform'; status: Status;
+  id: string; project: string; role: string; mode: 'draft' | 'business' | 'platform' | 'chatgpt'; status: Status;
   prompt: string; result: string; error: string; url: string; remote: string; created: number; saved: number;
   target?: string;
 }
@@ -147,4 +147,9 @@ export interface ConnectionState {
   business: boolean; businessRuns: boolean; businessError: string; agentUrl: string;
   platform: boolean; platformRuns: boolean; googleSetup: boolean; calendar: boolean; gmail: boolean; video: boolean;
   apiOptions: boolean; youtube: boolean;
+  chatgpt?: ChatGPTState;
+}
+export interface ChatGPTState {
+  active: string;
+  accounts: { client: string; email: string; connected: boolean; model?: string }[];
 }
